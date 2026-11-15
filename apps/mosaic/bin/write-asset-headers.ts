@@ -4,9 +4,9 @@ import { contentSecurityPolicy } from "security-headers";
 import { pageSlug, pageHashes } from "security-headers/static";
 import type { PageHeaders } from "security-headers/static";
 
-import { assetHeaders } from "./asset-headers.ts";
-import { BASE_PATH } from "./base-path.ts";
-import { SEARCH_INDEX_ORIGIN } from "./src/shared/config/search.ts";
+import { SEARCH_INDEX_ORIGIN } from "#/shared/config/search.ts";
+import { assetHeaders } from "#asset-headers";
+import { BASE_PATH } from "#base-path";
 
 const OUTDIR = "dist/client";
 const HEADERS_FILE = "_headers";

@@ -6,7 +6,7 @@ export const MOSAIC = "target/release/mosaic";
 
 const repositoryPath = Effect.fn("repositoryPath")(function* repositoryPath(file: string) {
   const path = yield* Path.Path;
-  return path.resolve(import.meta.dirname, "..", "..", "..", file);
+  return path.resolve(import.meta.dirname, "..", "..", "..", "..", file);
 });
 
 /** @internal */
