@@ -1,9 +1,8 @@
 import type { MouseEventHandler, ReactNode } from "react";
 import { useCallback } from "react";
 
-import { focus } from "#/pages/mosaic/lib/scene";
-import type { Hit } from "#/pages/mosaic/lib/search";
-import { useSetSearch, useViewerStore } from "#/pages/mosaic/model/viewer";
+import { focus, useSetSearch, useViewerStore } from "#/entities/mosaic";
+import type { Hit } from "#/features/search-tiles/lib/search";
 
 const SearchResult = ({ hit }: Readonly<{ hit: Hit }>): ReactNode => {
   const store = useViewerStore();

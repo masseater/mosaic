@@ -2,7 +2,7 @@ import { Function, Option, pipe } from "effect";
 import { useCallback } from "react";
 import type { ReactNode } from "react";
 
-import type { TileCrop as Crop } from "#/pages/mosaic/lib/files";
+import type { TileCrop as Crop } from "#/entities/mosaic";
 
 const ORIGIN = 0;
 

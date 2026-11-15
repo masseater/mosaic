@@ -1,10 +1,10 @@
 import { Effect, Option, Record } from "effect";
 
-import type { Visit } from "#/pages/mosaic/lib/files";
-import type { ViewerStore } from "#/pages/mosaic/model/viewer";
+import type { ViewerStore } from "#/entities/mosaic/model/viewer";
 import { runtime } from "#/shared/lib/telemetry";
 
 import type { Point, Size } from "./camera";
+import type { Visit } from "./files";
 import { leave, pointerDown, pointerMove, pointerUp } from "./gesture";
 import { createInvalidation, startLoop } from "./loop";
 import { createRenderer } from "./renderer";
@@ -234,3 +234,4 @@ const mountViewer = ({ canvas, visit, store }: Mount): (() => void) => {
 };
 
 export { mountViewer };
+export type { Mount };

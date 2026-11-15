@@ -3,8 +3,7 @@ import { Option } from "effect";
 import type { ReactNode } from "react";
 import { useCallback } from "react";
 
-import { select } from "#/pages/mosaic/lib/scene";
-import { useViewerStore } from "#/pages/mosaic/model/viewer";
+import { select, useViewerStore } from "#/entities/mosaic";
 
 import { ServiceLink } from "./service-link";
 

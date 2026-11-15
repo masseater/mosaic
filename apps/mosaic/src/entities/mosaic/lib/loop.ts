@@ -1,6 +1,6 @@
 import { Option } from "effect";
 
-import type { ViewerStore } from "#/pages/mosaic/model/viewer";
+import type { ViewerStore } from "#/entities/mosaic/model/viewer";
 
 import { advance } from "./motion";
 import type { Renderer } from "./renderer-contract";
@@ -95,5 +95,5 @@ const createInvalidation = (): Invalidation => {
   };
 };
 
-export type { Invalidation };
+export type { Invalidation, Loop };
 export { createInvalidation, startLoop };

@@ -1,8 +1,8 @@
 import type { ChangeEventHandler, ReactNode } from "react";
 import { useCallback } from "react";
 
-import { hasQuery } from "#/pages/mosaic/lib/search";
-import { useSearch, useSetSearch } from "#/pages/mosaic/model/viewer";
+import { useSearch, useSetSearch } from "#/entities/mosaic";
+import { hasQuery } from "#/features/search-tiles/lib/search";
 
 import { SearchResults } from "./search-results";
 

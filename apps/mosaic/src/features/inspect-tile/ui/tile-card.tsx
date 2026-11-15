@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { TileList } from "#/pages/mosaic/api/queries";
-import type { TileCrop as Crop } from "#/pages/mosaic/lib/files";
+import type { TileList, TileCrop as Crop } from "#/entities/mosaic";
 
 import { TileActions } from "./tile-actions";
 import { TileCrop } from "./tile-crop";

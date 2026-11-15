@@ -3,10 +3,10 @@ import { getRouteApi } from "@tanstack/react-router";
 import { assignedTiles } from "@thumb-mosaic/mosaic";
 import { Array, Option, pipe } from "effect";
 
-import { mosaicQuery, tileChunkQuery, tilesQuery } from "#/pages/mosaic/api/queries";
-import type { TileList } from "#/pages/mosaic/api/queries";
-import { variantOf } from "#/pages/mosaic/lib/files";
-import type { Visit } from "#/pages/mosaic/lib/files";
+import { mosaicQuery, tileChunkQuery, tilesQuery } from "#/entities/mosaic/api/queries";
+import type { TileList } from "#/entities/mosaic/api/queries";
+import { variantOf } from "#/entities/mosaic/lib/files";
+import type { Visit } from "#/entities/mosaic/lib/files";
 
 const NO_TILES: TileList = [];
 const FIRST = 0;

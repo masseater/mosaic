@@ -2,9 +2,9 @@ import type { QueryClient } from "@tanstack/react-query";
 import { assignVariants } from "@thumb-mosaic/mosaic";
 import { Effect, Option, Random, Schema } from "effect";
 
-import { bundledCandidates, bundledMosaic } from "#/pages/mosaic/api/bundled";
-import { candidatesQuery, mosaicQuery } from "#/pages/mosaic/api/queries";
-import type { CandidateList, Mosaic, Query } from "#/pages/mosaic/api/queries";
+import { bundledCandidates, bundledMosaic } from "#/entities/mosaic/api/bundled";
+import { candidatesQuery, mosaicQuery } from "#/entities/mosaic/api/queries";
+import type { CandidateList, Mosaic, Query } from "#/entities/mosaic/api/queries";
 
 interface Assignment {
   readonly seed: number;
@@ -95,5 +95,5 @@ const loadVisit = ({ seed: given, ...load }: VisitLoad): Effect.Effect<Loaded> =
     return { seed, choice, mosaic };
   });
 
-export type { Assignment, Loaded };
+export type { Assignment, Load, Loaded, VisitLoad };
 export { loadVisit };

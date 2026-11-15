@@ -3,7 +3,7 @@ import { Option } from "effect";
 import { Atom } from "effect/reactivity";
 import { use, useMemo } from "react";
 
-import type { Scene, Step } from "#/pages/mosaic/lib/scene";
+import type { Scene, Step } from "#/entities/mosaic/lib/scene";
 
 type Viewer =
   | Readonly<{ status: "empty" }>
@@ -76,5 +76,5 @@ const useSearch = (): string => useAtomValue(searchAtom);
 
 const useSetSearch = (): ((query: string) => void) => useAtomSet(searchAtom);
 
-export type { Viewer, ViewerStore };
+export type { Arrival, Viewer, ViewerStore };
 export { useArrival, useSearch, useSelection, useSetSearch, useViewerStatus, useViewerStore };

@@ -1,6 +1,6 @@
 import { Array, Effect, Option, Schema, pipe } from "effect";
 
-import type { Mosaic } from "#/pages/mosaic/api/queries";
+import type { Mosaic } from "#/entities/mosaic/api/queries";
 
 import { variantFile, variantOf } from "./files";
 import type { Visit } from "./files";
@@ -123,3 +123,4 @@ const composeBlock = (spec: BlockSpec): Effect.Effect<string> =>
   }).pipe(Effect.withSpan("mosaic.compose", { attributes: { file: spec.file } }));
 
 export { composeBlock };
+export type { BlockSpec, Level };

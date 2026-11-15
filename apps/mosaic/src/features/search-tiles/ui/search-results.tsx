@@ -1,8 +1,8 @@
 import { Array, pipe } from "effect";
 import type { ReactNode } from "react";
 
-import { searchTiles } from "#/pages/mosaic/lib/search";
-import { useTiles } from "#/pages/mosaic/model/tiles";
+import { useTiles } from "#/entities/mosaic";
+import { searchTiles } from "#/features/search-tiles/lib/search";
 
 import { SearchResult } from "./search-result";
 
