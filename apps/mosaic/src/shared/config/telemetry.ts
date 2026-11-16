@@ -1,4 +1,4 @@
-import { BASE_PATH } from "./base-path.ts";
+import { BASE_PATH } from "./site-base-path.ts";
 
 export const TELEMETRY_SERVICE = "mosaic-web";
 
