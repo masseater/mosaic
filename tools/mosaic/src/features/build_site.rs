@@ -11,12 +11,12 @@ use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-use crate::characters::Character;
-use crate::image::{Filter, crop_to_tile, decode_rgb, encode_jpeg, resize_rgb};
-use crate::net::{get, get_with};
-use crate::pool::{DOWNLOADS, Entry, POOL_FILE, small_path};
-use crate::solve::{Assignment, Tile, variant_path};
-use crate::vocadb::{YOUTUBE_SIZES, youtube_thumbnails};
+use crate::entities::assignment::{Assignment, Tile, variant_path};
+use crate::entities::character::Character;
+use crate::entities::pool_entry::{DOWNLOADS, Entry, POOL_FILE, small_path};
+use crate::entities::song::{YOUTUBE_SIZES, youtube_thumbnails};
+use crate::shared::image::{Filter, crop_to_tile, decode_rgb, encode_jpeg, resize_rgb};
+use crate::shared::net::{get, get_with};
 
 const LEVELS: [(&str, u32, u32); 4] = [("xs", 16, 0), ("s", 48, 16), ("l", 160, 8), ("t", 640, 4)];
 const TILE: (u32, u32) = (640, 360);
@@ -39,7 +39,10 @@ const PUBLISHED_TRIES: u32 = 2;
 const PUBLISHED_TIMEOUT: Duration = Duration::from_secs(30);
 const VERSION_LENGTH: usize = 16;
 const CACHE_NAME_LENGTH: usize = 24;
-const CODE: [&str; 2] = [include_str!("site.rs"), include_str!("image.rs")];
+const CODE: [&str; 2] = [
+    include_str!("build_site.rs"),
+    include_str!("../shared/image.rs"),
+];
 
 type Placed<'path> = (usize, &'path Path);
 type OgPages = Mutex<BTreeMap<String, String>>;

@@ -1,22 +1,23 @@
 use std::fs;
 use std::io::{Cursor, Read};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::time::Instant;
 
 use anyhow::{Context, Result, bail, ensure};
 use image::{GrayImage, RgbImage, RgbaImage};
 use rayon::prelude::*;
-use serde::{Deserialize, Serialize};
 
-use crate::characters::{Character, Target};
-use crate::image::{
+use crate::entities::character::{Character, Target};
+use crate::entities::pool_entry::{Entry, Features, load_pool};
+use crate::entities::song::{NICONICO, YOUTUBE};
+use crate::shared::image::{
     BLOCKS, BLOCKS_X, BLOCKS_Y, CHANNELS, FEATURES, Filter, TILE_ASPECT, oklab, resize_gray,
     resize_rgb,
 };
-use crate::matching::{Edge, min_weight_full_matching};
-use crate::net::get;
-use crate::pool::{Entry, Features, load_pool};
-use crate::vocadb::{NICONICO, YOUTUBE};
+use crate::shared::matching::{Edge, min_weight_full_matching};
+use crate::shared::net::get;
+
+use crate::entities::assignment::{Assignment, Tile, variant_path};
 
 const NEAREST: usize = 300;
 const RANDOM_EDGES: usize = 24;
@@ -35,29 +36,6 @@ const OVERSAMPLE: u32 = 4;
 const TARGET_FILE: &str = "target.png";
 
 pub(crate) type Weights = [f32; BLOCKS];
-
-#[derive(Serialize, Deserialize)]
-pub(crate) struct Tile(
-    pub(crate) usize,
-    pub(crate) String,
-    pub(crate) String,
-    pub(crate) String,
-    pub(crate) String,
-);
-
-#[derive(Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct Assignment {
-    pub(crate) character: String,
-    pub(crate) credit: String,
-    pub(crate) cols: u32,
-    pub(crate) rows: u32,
-    pub(crate) pool: usize,
-    pub(crate) mean_delta: f64,
-    pub(crate) tiles: Vec<Tile>,
-    pub(crate) errors: Vec<u32>,
-    pub(crate) fallbacks: Vec<String>,
-}
 
 pub(crate) struct Grid {
     pub(crate) cols: u32,
@@ -335,10 +313,6 @@ pub(crate) fn assign(
         "同じサムネイルが 2 マス以上に割り当てられた"
     );
     Ok(chosen)
-}
-
-pub(crate) fn variant_path(data: &Path, variant: usize) -> PathBuf {
-    data.join(format!("{variant}.json"))
 }
 
 fn service_label(service: &str) -> Result<&'static str> {

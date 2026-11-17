@@ -8,24 +8,24 @@ use anyhow::{Context, Result};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 
-use crate::image::{
-    FEATURES, Filter, crop_to_tile, decode_rgb, dhash, encode_jpeg, features, resize_rgb,
+use crate::entities::song::{
+    Song, YOUTUBE, YOUTUBE_SIZES, load_songs, secure_url, thumbnail_candidates,
 };
-use crate::net::get_with;
-use crate::vocadb::{Song, YOUTUBE, YOUTUBE_SIZES, load_songs, secure_url, thumbnail_candidates};
+use crate::shared::image::{
+    Filter, crop_to_tile, decode_rgb, dhash, encode_jpeg, features, resize_rgb,
+};
+use crate::shared::net::get_with;
+
+use crate::entities::pool_entry::{
+    DOWNLOADS, Entry, FEATURES_FILE, POOL_FILE, SMALL_DIR, small_path,
+};
 
 const SMALL: (u32, u32) = (160, 90);
 const SMALL_QUALITY: u8 = 90;
-pub(crate) const SMALL_DIR: &str = "small";
-pub(crate) const POOL_FILE: &str = "pool.json";
-pub(crate) const FEATURES_FILE: &str = "features.json";
 const THUMBS_FILE: &str = "thumbs.json";
 const MIN_WIDTH: u32 = 320;
 const THUMB_TRIES: u32 = 2;
 const THUMB_TIMEOUT: Duration = Duration::from_secs(30);
-pub(crate) const DOWNLOADS: usize = 16;
-
-pub(crate) type Features = [f32; FEATURES];
 
 #[derive(Serialize, Deserialize, Clone)]
 struct Thumb {
@@ -37,22 +37,6 @@ struct Thumb {
 struct Thumbs {
     known: BTreeMap<u64, Thumb>,
     missing: BTreeSet<u64>,
-}
-
-#[derive(Serialize, Deserialize, Clone)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct Entry {
-    pub(crate) song: u64,
-    pub(crate) name: String,
-    pub(crate) artist: String,
-    pub(crate) service: String,
-    pub(crate) pv_id: String,
-    pub(crate) url: String,
-    pub(crate) thumbs: Vec<String>,
-}
-
-pub(crate) fn small_path(cache: &Path, song: u64) -> std::path::PathBuf {
-    cache.join(SMALL_DIR).join(format!("{song}.jpg"))
 }
 
 fn download(song: &Song, cache: &Path, missing: &Mutex<BTreeSet<u64>>) -> Result<Option<Entry>> {
@@ -163,16 +147,4 @@ pub(crate) fn build_pool(cache: &Path) -> Result<()> {
     );
     fs::write(thumbs_path, serde_json::to_vec(&Thumbs { known, missing })?)?;
     Ok(())
-}
-
-pub(crate) fn load_pool(cache: &Path) -> Result<(Vec<Entry>, Vec<Features>)> {
-    let entries = serde_json::from_slice(&fs::read(cache.join(POOL_FILE))?)?;
-    let listed: Vec<Vec<f32>> = serde_json::from_slice(&fs::read(cache.join(FEATURES_FILE))?)?;
-    let pool = listed
-        .into_iter()
-        .map(|values| {
-            Features::try_from(values).map_err(|_| anyhow::anyhow!("特徴の長さが合わない"))
-        })
-        .collect::<Result<_>>()?;
-    Ok((entries, pool))
 }
