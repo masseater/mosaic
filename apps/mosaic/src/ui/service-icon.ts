@@ -1,5 +1,5 @@
-import { Icon } from "@masseater.dev/plover/ui";
-import type { IconSize, SvgIconElement } from "@masseater.dev/plover/ui";
+import { Icon } from "@r_masseater/plover/ui";
+import type { IconSize, SvgIconElement } from "@r_masseater/plover/ui";
 import { Option, Record } from "effect";
 import type { Html } from "effect/ui/html";
 import { siNiconico, siYoutube } from "simple-icons";

@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use ureq::tls::{RootCerts, TlsConfig};
 
-const USER_AGENT: &str = "thumb-mosaic (+https://github.com/masseater/masseater.dev)";
+const USER_AGENT: &str = "thumb-mosaic (+https://github.com/masseater/mosaic)";
 const BODY_LIMIT: u64 = 1 << 30;
 const GONE: [u16; 3] = [403, 404, 410];
 pub(crate) const TRIES: u32 = 6;

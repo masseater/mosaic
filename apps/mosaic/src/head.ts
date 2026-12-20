@@ -1,5 +1,5 @@
-import type { PageHead } from "@masseater.dev/plover";
-import { verbatim } from "@masseater.dev/plover";
+import type { PageHead } from "@r_masseater/plover";
+import { verbatim } from "@r_masseater/plover";
 import { CHARACTERS } from "@thumb-mosaic/mosaic";
 import { Array as Arr, Option, pipe } from "effect";
 import type { HtmlHead } from "effect/ui/html";

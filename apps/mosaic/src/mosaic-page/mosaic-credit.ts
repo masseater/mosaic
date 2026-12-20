@@ -1,4 +1,4 @@
-import { verbatim } from "@masseater.dev/plover";
+import { verbatim } from "@r_masseater/plover";
 import {
   Cluster,
   Fullscreen,
@@ -7,8 +7,8 @@ import {
   Overlay,
   Text,
   MainRegion,
-} from "@masseater.dev/plover/ui";
-import type { HtmlElement } from "@masseater.dev/plover/ui";
+} from "@r_masseater/plover/ui";
+import type { HtmlElement } from "@r_masseater/plover/ui";
 import { Option } from "effect";
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";

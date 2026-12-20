@@ -1,4 +1,4 @@
-import { themeColors } from "@masseater.dev/plover/ui";
+import { themeColors } from "@r_masseater/plover/ui";
 import { Effect, Option } from "effect";
 
 import { createGpuRenderer } from "./gpu-renderer.ts";

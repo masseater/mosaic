@@ -1,5 +1,4 @@
-import { pathSiteConfig } from "@masseater.dev/cloudflare-account/run-tasks";
-import { lapse } from "@r_masseater/workers-otel/lapse";
+import { pathSiteConfig } from "@r_masseater/cloudflare-site/run-tasks";
 import { defineConfig, mergeConfig } from "vite-plus";
 
 import { BASE_PATH } from "./src/config/index.ts";
@@ -27,6 +26,5 @@ export default mergeConfig(
       },
     },
     test: { pool: "threads" },
-    plugins: [lapse()],
   }),
 );

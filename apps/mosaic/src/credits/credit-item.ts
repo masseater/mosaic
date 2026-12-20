@@ -1,5 +1,5 @@
-import { Cluster, Link, Text, VisuallyHidden } from "@masseater.dev/plover/ui";
-import type { HtmlElement } from "@masseater.dev/plover/ui";
+import { Cluster, Link, Text, VisuallyHidden } from "@r_masseater/plover/ui";
+import type { HtmlElement } from "@r_masseater/plover/ui";
 import type { Tile } from "@thumb-mosaic/mosaic";
 import type { Html } from "effect/ui/html";
 

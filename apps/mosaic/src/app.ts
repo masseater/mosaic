@@ -1,5 +1,5 @@
-import { pathSitePages, pathSiteTheme } from "@masseater.dev/cloudflare-account/path-site-pages";
-import { page, pages } from "@masseater.dev/plover";
+import { pathSitePages, pathSiteTheme } from "@r_masseater/cloudflare-site/path-site-pages";
+import { page, pages } from "@r_masseater/plover";
 import { Option } from "effect";
 
 import { AppRoute, BASE_PATH, PRERENDERED, messages } from "#/config/index.ts";

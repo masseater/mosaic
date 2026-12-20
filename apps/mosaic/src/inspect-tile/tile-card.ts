@@ -1,4 +1,4 @@
-import { verbatim } from "@masseater.dev/plover";
+import { verbatim } from "@r_masseater/plover";
 import {
   Button,
   ButtonLink,
@@ -8,8 +8,8 @@ import {
   Stack,
   Surface,
   Text,
-} from "@masseater.dev/plover/ui";
-import type { HtmlElement } from "@masseater.dev/plover/ui";
+} from "@r_masseater/plover/ui";
+import type { HtmlElement } from "@r_masseater/plover/ui";
 import type { Html } from "effect/ui/html";
 
 import { messages } from "#/messages.ts";

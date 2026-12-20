@@ -1,4 +1,4 @@
-import { Access, Query, withHttpClient } from "@masseater.dev/plover";
+import { Access, Query, withHttpClient } from "@r_masseater/plover";
 import { PublishedMosaic } from "@thumb-mosaic/mosaic";
 import { Schema } from "effect";
 

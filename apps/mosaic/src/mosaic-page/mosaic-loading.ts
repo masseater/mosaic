@@ -1,5 +1,5 @@
-import { Overlay, Pulse, Text, Tone, VisuallyHidden, pulseStepOf } from "@masseater.dev/plover/ui";
-import type { HtmlElement } from "@masseater.dev/plover/ui";
+import { Overlay, Pulse, Text, Tone, VisuallyHidden, pulseStepOf } from "@r_masseater/plover/ui";
+import type { HtmlElement } from "@r_masseater/plover/ui";
 import { Array, pipe } from "effect";
 import type { Html } from "effect/ui/html";
 

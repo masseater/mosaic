@@ -1,6 +1,6 @@
-import { untilUnmount } from "@masseater.dev/plover";
-import { Frame } from "@masseater.dev/plover/ui";
-import type { HtmlElement } from "@masseater.dev/plover/ui";
+import { untilUnmount } from "@r_masseater/plover";
+import { Frame } from "@r_masseater/plover/ui";
+import type { HtmlElement } from "@r_masseater/plover/ui";
 import { Effect, Option, Schema } from "effect";
 import { Mount } from "effect/ui";
 import type { Html } from "effect/ui/html";

@@ -1,6 +1,6 @@
-import { verbatim } from "@masseater.dev/plover";
-import { Button, Input, List, Scroller, Stack, Surface, Text } from "@masseater.dev/plover/ui";
-import type { HtmlElement } from "@masseater.dev/plover/ui";
+import { verbatim } from "@r_masseater/plover";
+import { Button, Input, List, Scroller, Stack, Surface, Text } from "@r_masseater/plover/ui";
+import type { HtmlElement } from "@r_masseater/plover/ui";
 import { Array, pipe } from "effect";
 import type { Html } from "effect/ui/html";
 

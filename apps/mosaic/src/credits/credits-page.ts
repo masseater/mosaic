@@ -1,6 +1,6 @@
-import { shownList, verbatim } from "@masseater.dev/plover";
-import { Heading, Link, List, Text, Main } from "@masseater.dev/plover/ui";
-import type { HtmlElement } from "@masseater.dev/plover/ui";
+import { shownList, verbatim } from "@r_masseater/plover";
+import { Heading, Link, List, Text, Main } from "@r_masseater/plover/ui";
+import type { HtmlElement } from "@r_masseater/plover/ui";
 import { CHARACTERS } from "@thumb-mosaic/mosaic";
 import { Array, Layer, Option, Schema, pipe } from "effect";
 import { FetchHttpClient } from "effect/http";

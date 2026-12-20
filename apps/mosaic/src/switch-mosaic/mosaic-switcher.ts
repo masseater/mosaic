@@ -1,5 +1,5 @@
-import { Link, List, Overlay, Scroller, Surface, Text } from "@masseater.dev/plover/ui";
-import type { HtmlElement } from "@masseater.dev/plover/ui";
+import { Link, List, Overlay, Scroller, Surface, Text } from "@r_masseater/plover/ui";
+import type { HtmlElement } from "@r_masseater/plover/ui";
 import { CHARACTERS } from "@thumb-mosaic/mosaic";
 import { Array, Effect, pipe } from "effect";
 import { Component, Mount } from "effect/ui";

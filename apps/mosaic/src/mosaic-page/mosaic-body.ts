@@ -1,4 +1,4 @@
-import { shown } from "@masseater.dev/plover";
+import { shown } from "@r_masseater/plover";
 import { Array as Arr, Layer, Option } from "effect";
 import { FetchHttpClient } from "effect/http";
 import type { Component, View } from "effect/ui";

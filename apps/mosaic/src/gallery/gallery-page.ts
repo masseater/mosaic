@@ -1,6 +1,6 @@
-import { verbatim } from "@masseater.dev/plover";
-import { ButtonLink, List, PageHeader, Main } from "@masseater.dev/plover/ui";
-import type { HtmlElement } from "@masseater.dev/plover/ui";
+import { verbatim } from "@r_masseater/plover";
+import { ButtonLink, List, PageHeader, Main } from "@r_masseater/plover/ui";
+import type { HtmlElement } from "@r_masseater/plover/ui";
 import { CHARACTERS } from "@thumb-mosaic/mosaic";
 import { Array, pipe, Schema } from "effect";
 import { Html } from "effect/ui/html";

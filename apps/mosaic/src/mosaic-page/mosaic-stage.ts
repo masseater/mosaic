@@ -1,4 +1,4 @@
-import { Pannable } from "@masseater.dev/plover/ui";
+import { Pannable } from "@r_masseater/plover/ui";
 import type { Option } from "effect";
 import { Mount } from "effect/ui";
 import type { View } from "effect/ui";

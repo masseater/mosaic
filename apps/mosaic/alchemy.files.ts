@@ -1,5 +1,5 @@
 import { Workers } from "@alchemy.run/cloudflare";
-import { tracedStackProps } from "@masseater.dev/cloudflare-account/traced-providers";
+import { tracedStackProps } from "@r_masseater/cloudflare-site/traced-providers";
 import { CHARACTERS, slugPath } from "@thumb-mosaic/mosaic";
 import { Stack } from "alchemy";
 import { adopt } from "alchemy/AdoptPolicy";
