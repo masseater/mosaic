@@ -37,12 +37,7 @@ export interface Frame extends Source {
 }
 
 /** @hime5 mosaic.render.rect */
-interface Rect {
-  readonly left: number;
-  readonly top: number;
-  readonly width: number;
-  readonly height: number;
-}
+type Rect = Readonly<Pick<DOMRectReadOnly, "left" | "top" | "width" | "height">>;
 
 const spanRect = (scene: Scene, span: Span): Rect => {
   const { camera, ratio } = scene;

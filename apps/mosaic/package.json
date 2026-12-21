@@ -39,6 +39,7 @@
     "@opentelemetry/sdk-logs": "catalog:",
     "@opentelemetry/sdk-trace": "catalog:",
     "@paper-design/shaders": "catalog:",
+    "@r_masseater/og-card": "catalog:",
     "@r_masseater/quinvaro": "catalog:",
     "@resvg/resvg-js": "catalog:",
     "@rolldown/pluginutils": "catalog:",
@@ -57,6 +58,8 @@
     "oxfmt": "catalog:",
     "parse5": "catalog:",
     "playwright-core": "catalog:",
+    "react": "catalog:",
+    "satori": "catalog:",
     "typescript": "catalog:stack",
     "vite": "catalog:",
     "vite-plus": "catalog:stack"

@@ -29,11 +29,12 @@ catalog:
   "@opentelemetry/sdk-logs": 3.2.0
   "@opentelemetry/sdk-trace": 3.2.0
   "@paper-design/shaders": 0.0.84
-  "@r_masseater/cloudflare-site": 0.1.0
-  "@r_masseater/msch": 0.194.0
-  "@r_masseater/node-repo": 0.17.0
+  "@r_masseater/cloudflare-site": 0.1.2
+  "@r_masseater/msch": 0.195.4
+  "@r_masseater/node-repo": 0.17.1
+  "@r_masseater/og-card": 0.1.0
   "@r_masseater/plover": 0.1.0
-  "@r_masseater/quinvaro": 0.2.0
+  "@r_masseater/quinvaro": 0.2.1
   "@r_masseater/workers-otel": 0.18.0
   "@resvg/resvg-js": 2.6.2
   "@rolldown/pluginutils": 1.1.2
@@ -51,6 +52,8 @@ catalog:
   oxlint-tsgolint: 7.1.2000
   parse5: 8.1.1
   playwright-core: 1.66.0
+  react: 19.3.1
+  satori: 0.67.0
   simple-icons: 16.41.0
   vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
 catalogs:

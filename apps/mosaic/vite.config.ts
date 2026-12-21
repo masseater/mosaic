@@ -1,4 +1,4 @@
-import { pathSiteConfig } from "@r_masseater/cloudflare-site/run-tasks";
+import { pathSiteConfig } from "@r_masseater/cloudflare-site/path-site-config";
 import { defineConfig, mergeConfig } from "vite-plus";
 
 import { BASE_PATH } from "./src/config/index.ts";
@@ -14,6 +14,16 @@ export default mergeConfig(
     },
   }),
   defineConfig({
+    msch: {
+      devDependencies: {
+        "Browsers are auto-instrumented only by the official OpenTelemetry Browser SDK, which plover lists as peers":
+          {
+            use: ["instrumentation"],
+          },
+        "alchemy bundles Workers without Vite, so workerStarts runs each bundle in Miniflare to catch a Worker that throws while loading before it is deployed":
+          { dependencies: ["miniflare"] },
+      },
+    },
     run: {
       tasks: {
         live: { command: "node bin/live.ts", cache: false },
