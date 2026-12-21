@@ -1,7 +1,5 @@
 packages:
   - apps/*
-  - libs/*
-  - tools/*
 
 registry: https://npm.flatt.tech/
 networkConcurrency: 8

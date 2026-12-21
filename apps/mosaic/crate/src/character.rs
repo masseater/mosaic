@@ -30,8 +30,6 @@ pub(crate) struct Character {
 }
 
 pub(crate) fn characters() -> Result<Vec<Character>> {
-    serde_json::from_str(include_str!(
-        "../../../libs/mosaic/src/character/characters.json"
-    ))
-    .context("characters.json を読めなかった")
+    serde_json::from_str(include_str!("../../src/characters/characters.json"))
+        .context("characters.json を読めなかった")
 }

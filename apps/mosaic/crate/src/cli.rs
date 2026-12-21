@@ -43,9 +43,9 @@ fn arguments() -> Result<Arguments> {
 pub fn run() -> Result<()> {
     let arguments = arguments()?;
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let repository = root.join("../..");
-    let data = repository.join("libs/mosaic/data");
-    let public = repository.join("apps/mosaic/public/files");
+    let app = root.join("..");
+    let data = app.join("data");
+    let public = app.join("public/files");
     let characters = character::characters()?;
     if let Some(unknown) = arguments
         .slugs

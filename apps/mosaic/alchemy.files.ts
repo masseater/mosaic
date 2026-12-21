@@ -1,12 +1,13 @@
 import { Workers } from "@alchemy.run/cloudflare";
 import { tracedStackProps } from "@r_masseater/cloudflare-site/traced-providers";
-import { CHARACTERS, slugPath } from "@thumb-mosaic/mosaic";
 import { Stack } from "alchemy";
 import { adopt } from "alchemy/AdoptPolicy";
 import { Array as Arr, Effect, Option } from "effect";
 
 import { APP_NAME, requireAppPrefix } from "./src/app-name.ts";
 import { ASSET_HEADERS } from "./src/asset-headers.ts";
+import { slugPath } from "./src/assign-tiles/index.ts";
+import { CHARACTERS } from "./src/characters/index.ts";
 import { ZONE, BASE_PATH } from "./src/config/index.ts";
 
 export default Stack(

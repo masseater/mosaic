@@ -1,5 +1,6 @@
-import { PublishedMosaic, manifestPath } from "@thumb-mosaic/mosaic";
 import { Option, Record, Schema } from "effect";
+
+import { PublishedMosaic, manifestPath } from "#/assign-tiles/index.ts";
 
 import type { Mosaic } from "./paths.ts";
 

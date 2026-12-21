@@ -1,7 +1,7 @@
 import { Access, Query, withHttpClient } from "@r_masseater/plover";
-import { PublishedMosaic } from "@thumb-mosaic/mosaic";
 import { Schema } from "effect";
 
+import { PublishedMosaic } from "#/assign-tiles/index.ts";
 import { loadVisit } from "#/mosaic/visit.ts";
 
 import { FileUnavailable } from "./file-unavailable.ts";

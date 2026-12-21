@@ -3,6 +3,6 @@ import { enableCompileCache } from "node:module";
 
 enableCompileCache();
 
-const { runCharacter } = await import("#/index.ts");
+const { runCharacter } = await import("#/character-command.ts");
 
 runCharacter();

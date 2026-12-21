@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["tools/mosaic"]
+members = ["apps/mosaic/crate"]
 
 [workspace.package]
 version = "0.0.0"

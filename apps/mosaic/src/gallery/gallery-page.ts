@@ -1,10 +1,10 @@
 import { verbatim } from "@r_masseater/plover";
 import { ButtonLink, List, PageHeader, Main } from "@r_masseater/plover/ui";
 import type { HtmlElement } from "@r_masseater/plover/ui";
-import { CHARACTERS } from "@thumb-mosaic/mosaic";
 import { Array, pipe, Schema } from "effect";
 import { Html } from "effect/ui/html";
 
+import { CHARACTERS } from "#/characters/index.ts";
 import { AppRoute } from "#/config/index.ts";
 import { messages } from "#/messages.ts";
 
