@@ -1,4 +1,4 @@
-import { Candidates, PublishedMosaic, assignVariants, manifestPath } from "@thumb-mosaic/mosaic";
+import { Candidates, PublishedMosaic, assignVariants, manifestPath } from "#/assign-tiles/index.ts";
 import { Effect } from "effect";
 import type { HttpClient } from "effect/http";
 

@@ -1,5 +1,5 @@
-import type { Candidates, PublishedMosaic, Tiles } from "@thumb-mosaic/mosaic";
-import { slugPath, versionPath } from "@thumb-mosaic/mosaic";
+import type { Candidates, PublishedMosaic, Tiles } from "#/assign-tiles/index.ts";
+import { slugPath, versionPath } from "#/assign-tiles/index.ts";
 import { Array, Option, pipe } from "effect";
 
 export type Mosaic = typeof PublishedMosaic.Type;

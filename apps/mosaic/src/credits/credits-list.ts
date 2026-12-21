@@ -1,6 +1,6 @@
 import { List } from "@r_masseater/plover/ui";
 import type { HtmlElement } from "@r_masseater/plover/ui";
-import type { Tile } from "@thumb-mosaic/mosaic";
+import type { Tile } from "#/assign-tiles/index.ts";
 import { Array, Order, pipe } from "effect";
 import type { Html } from "effect/ui/html";
 

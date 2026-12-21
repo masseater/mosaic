@@ -1,4 +1,4 @@
-import type { Tile } from "@thumb-mosaic/mosaic";
+import type { Tile } from "#/assign-tiles/index.ts";
 import { Array, String, pipe } from "effect";
 
 /** @hime5 mosaic.search.max-results */

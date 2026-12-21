@@ -1,4 +1,4 @@
-import { slugPath, versionPath } from "@thumb-mosaic/mosaic";
+import { slugPath, versionPath } from "#/assign-tiles/index.ts";
 import { Array, Option, pipe } from "effect";
 
 import { BASE_PATH } from "#/config/index.ts";

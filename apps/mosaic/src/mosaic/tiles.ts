@@ -1,4 +1,4 @@
-import { assignedTiles } from "@thumb-mosaic/mosaic";
+import { assignedTiles } from "#/assign-tiles/index.ts";
 import { Array, Effect, Option, pipe } from "effect";
 import type { HttpClient } from "effect/http";
 

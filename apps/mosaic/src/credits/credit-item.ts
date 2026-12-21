@@ -1,6 +1,6 @@
 import { Cluster, Link, Text, VisuallyHidden } from "@r_masseater/plover/ui";
 import type { HtmlElement } from "@r_masseater/plover/ui";
-import type { Tile } from "@thumb-mosaic/mosaic";
+import type { Tile } from "#/assign-tiles/index.ts";
 import type { Html } from "effect/ui/html";
 
 import { ServiceIcon } from "#/ui/index.ts";

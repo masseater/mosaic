@@ -3,10 +3,10 @@ import { runMain } from "@r_masseater/node-repo/node-main";
 import { Config, Duration, Effect, FileSystem, Option, Path, pipe } from "effect";
 
 /** @hime5 mosaic.character-command.cache */
-const CACHE = "tools/mosaic/.cache";
+const CACHE = "apps/mosaic/crate/.cache";
 
 /** @hime5 mosaic.character-command.persist */
-const PERSIST = "tools/mosaic/.persist";
+const PERSIST = "apps/mosaic/crate/.persist";
 
 /** @hime5 mosaic.character-command.mosaic */
 const MOSAIC = "target/release/mosaic";

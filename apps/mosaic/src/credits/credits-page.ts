@@ -1,7 +1,7 @@
 import { shownList, verbatim } from "@r_masseater/plover";
 import { Heading, Link, List, Text, Main } from "@r_masseater/plover/ui";
 import type { HtmlElement } from "@r_masseater/plover/ui";
-import { CHARACTERS } from "@thumb-mosaic/mosaic";
+import { CHARACTERS } from "#/characters/index.ts";
 import { Array, Layer, Option, Schema, pipe } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { Component } from "effect/ui";

@@ -2,7 +2,7 @@
   "name": "mosaic",
   "version": "0.0.0",
   "private": true,
-  "description": "masseater.dev/mosaic site showing mosaic art made from each character's video thumbnails.",
+  "description": "masseater.dev/mosaic site showing mosaic art made from each character's video thumbnails, and the tool that builds its files.",
   "type": "module",
   "imports": {
     "#/*": "./src/*"
@@ -13,7 +13,6 @@
     "@r_masseater/node-repo": "catalog:",
     "@r_masseater/plover": "catalog:",
     "@r_masseater/workers-otel": "catalog:",
-    "@thumb-mosaic/mosaic": "workspace:*",
     "effect": "catalog:stack",
     "simple-icons": "catalog:"
   },
@@ -39,6 +38,7 @@
     "@opentelemetry/sdk-logs": "catalog:",
     "@opentelemetry/sdk-trace": "catalog:",
     "@paper-design/shaders": "catalog:",
+    "@r_masseater/msch": "catalog:",
     "@r_masseater/og-card": "catalog:",
     "@r_masseater/quinvaro": "catalog:",
     "@resvg/resvg-js": "catalog:",

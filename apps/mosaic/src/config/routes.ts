@@ -1,4 +1,4 @@
-import { CHARACTERS } from "@thumb-mosaic/mosaic";
+import { CHARACTERS } from "#/characters/index.ts";
 import { Array as Arr, Effect, Schema, pipe } from "effect";
 import { Route } from "effect/ui";
 

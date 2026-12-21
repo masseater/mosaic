@@ -1,5 +1,5 @@
 import { Access, Query, withHttpClient } from "@r_masseater/plover";
-import { Tiles } from "@thumb-mosaic/mosaic";
+import { Tiles } from "#/assign-tiles/index.ts";
 import { Effect, Schema } from "effect";
 
 import { FileUnavailable, loadAssignedTiles, loadVisit } from "#/mosaic/index.ts";

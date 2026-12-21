@@ -4,7 +4,7 @@ Follow `mstyle`, a skill in the `mstyle` plugin of [masseater/skills](github:mas
 
 Each workspace has its own AGENTS.md describing it and the rules that apply only there. Read it before changing that workspace.
 
-This repository holds Mosaic, a site that shows pictures tiled from the video thumbnails of each character, the data it shares with its build, and the tool that builds the files the site serves for each character.
+This repository holds Mosaic, a site that shows pictures tiled from the video thumbnails of each character, and the Rust tool that builds the files the site serves for each character.
 
 ## Tech stack
 
