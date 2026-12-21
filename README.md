@@ -15,4 +15,4 @@ cargo run --release -- all miku --limit 50
 
 The second command builds the files of Hatsune Miku from 50 songs: it crawls the songs, fetches the thumbnails, matches them to the illustration and writes the files the site serves. Without `--limit 50` it uses every song, which takes hours the first time, and without `miku` it builds every singer.
 
-Every check of the repository runs through `vp run verify`. Each workspace has a README with the details of the site and of the tool.
+Every check of the repository runs through `vp run verify`. The README of the app has the details of the site and of the tool.
