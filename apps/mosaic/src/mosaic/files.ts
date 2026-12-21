@@ -1,6 +1,6 @@
-import { slugPath, versionPath } from "#/assign-tiles/index.ts";
 import { Array, Option, pipe } from "effect";
 
+import { slugPath, versionPath } from "#/assign-tiles/index.ts";
 import { BASE_PATH } from "#/config/index.ts";
 import type { Mosaic } from "#/mosaic/paths.ts";
 

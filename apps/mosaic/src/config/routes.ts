@@ -1,6 +1,7 @@
-import { CHARACTERS } from "#/characters/index.ts";
 import { Array as Arr, Effect, Schema, pipe } from "effect";
 import { Route } from "effect/ui";
+
+import { CHARACTERS } from "#/characters/index.ts";
 
 /** @hime5 mosaic.routes.default-seed */
 const DEFAULT_SEED = 0;

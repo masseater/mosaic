@@ -422,9 +422,6 @@ importers:
       '@r_masseater/workers-otel':
         specifier: 'catalog:'
         version: 0.18.0(a8b84dc46096cd1cf54690da09f159d5)
-      '@thumb-mosaic/mosaic':
-        specifier: workspace:*
-        version: link:../../libs/mosaic
       effect:
         specifier: catalog:stack
         version: 4.2.1(patch_hash=e1f4ed6752d5cc413dcc76dec32effc295f7f44d1825c4e1bc273bf43ba5d3ba)
@@ -495,6 +492,9 @@ importers:
       '@paper-design/shaders':
         specifier: 'catalog:'
         version: 0.0.84
+      '@r_masseater/msch':
+        specifier: 'catalog:'
+        version: 0.195.4(75ce77ca3404b85bd06176af3a088076)
       '@r_masseater/og-card':
         specifier: 'catalog:'
         version: 0.1.0(@resvg/resvg-js@2.6.2)(effect@4.2.1(patch_hash=e1f4ed6752d5cc413dcc76dec32effc295f7f44d1825c4e1bc273bf43ba5d3ba))(react@19.3.1)(satori@0.67.0)
@@ -564,35 +564,6 @@ importers:
       vite:
         specifier: 'catalog:'
         version: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.0-beta)(yaml@2.9.1)'
-      vite-plus:
-        specifier: catalog:stack
-        version: 1.11.1(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.1.2000)(typescript@7.1.0-beta)(yaml@2.9.1)
-
-  libs/mosaic:
-    dependencies:
-      effect:
-        specifier: catalog:stack
-        version: 4.2.1(patch_hash=e1f4ed6752d5cc413dcc76dec32effc295f7f44d1825c4e1bc273bf43ba5d3ba)
-    devDependencies:
-      vite-plus:
-        specifier: catalog:stack
-        version: 1.11.1(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.1.2000)(typescript@7.1.0-beta)(yaml@2.9.1)
-
-  tools/mosaic:
-    dependencies:
-      '@r_masseater/node-repo':
-        specifier: 'catalog:'
-        version: 0.17.1(@effect/platform-node-shared@4.2.1(effect@4.2.1(patch_hash=e1f4ed6752d5cc413dcc76dec32effc295f7f44d1825c4e1bc273bf43ba5d3ba)))(@effect/sql-sqlite-node@4.2.1(effect@4.2.1(patch_hash=e1f4ed6752d5cc413dcc76dec32effc295f7f44d1825c4e1bc273bf43ba5d3ba)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.2.1(effect@4.2.1(patch_hash=e1f4ed6752d5cc413dcc76dec32effc295f7f44d1825c4e1bc273bf43ba5d3ba))(minimatch@11.0.19))(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.1(patch_hash=e1f4ed6752d5cc413dcc76dec32effc295f7f44d1825c4e1bc273bf43ba5d3ba))(unbash@6.0.6)(vite-plus@1.11.1(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.1.2000)(typescript@7.1.0-beta)(yaml@2.9.1))
-      '@thumb-mosaic/mosaic':
-        specifier: workspace:*
-        version: link:../../libs/mosaic
-      effect:
-        specifier: catalog:stack
-        version: 4.2.1(patch_hash=e1f4ed6752d5cc413dcc76dec32effc295f7f44d1825c4e1bc273bf43ba5d3ba)
-    devDependencies:
-      '@r_masseater/msch':
-        specifier: 'catalog:'
-        version: 0.195.4(75ce77ca3404b85bd06176af3a088076)
       vite-plus:
         specifier: catalog:stack
         version: 1.11.1(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.1.2000)(typescript@7.1.0-beta)(yaml@2.9.1)

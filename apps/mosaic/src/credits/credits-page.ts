@@ -1,12 +1,12 @@
 import { shownList, verbatim } from "@r_masseater/plover";
 import { Heading, Link, List, Text, Main } from "@r_masseater/plover/ui";
 import type { HtmlElement } from "@r_masseater/plover/ui";
-import { CHARACTERS } from "#/characters/index.ts";
 import { Array, Layer, Option, Schema, pipe } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { Component } from "effect/ui";
 import { Html } from "effect/ui/html";
 
+import { CHARACTERS } from "#/characters/index.ts";
 import { AppRoute, CreditsRoute, messages } from "#/config/index.ts";
 import { LoadCredits, loadCreditsLayer } from "#/credits/load-credits.ts";
 

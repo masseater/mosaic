@@ -1,7 +1,7 @@
-import { assignedTiles } from "#/assign-tiles/index.ts";
 import { Array, Effect, Option, pipe } from "effect";
 import type { HttpClient } from "effect/http";
 
+import { assignedTiles } from "#/assign-tiles/index.ts";
 import type { FileUnavailable } from "#/mosaic/file-unavailable.ts";
 import { variantOf } from "#/mosaic/files.ts";
 import type { Visit } from "#/mosaic/files.ts";

@@ -1,6 +1,6 @@
 import { headersFileFor } from "@r_masseater/workers-otel/security-headers/static";
-import { FILES_DIR } from "#/assign-tiles/index.ts";
 
+import { FILES_DIR } from "#/assign-tiles/index.ts";
 import { BASE_PATH } from "#/config/index.ts";
 
 /** @hime5 mosaic.asset-headers.asset-headers */

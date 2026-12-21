@@ -1,9 +1,9 @@
 import type { PageHead } from "@r_masseater/plover";
 import { verbatim } from "@r_masseater/plover";
-import { CHARACTERS } from "#/characters/index.ts";
 import { Array as Arr, Option, pipe } from "effect";
 import type { HtmlHead } from "effect/ui/html";
 
+import { CHARACTERS } from "#/characters/index.ts";
 import { AppRoute } from "#/config/index.ts";
 import type { AppRouteType, CreditsRoute, MosaicRoute } from "#/config/index.ts";
 import { creditsTitle } from "#/credits/index.ts";
