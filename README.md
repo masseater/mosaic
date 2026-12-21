@@ -6,7 +6,7 @@ Mosaic is a website for fans of virtual singers that redraws the official illust
 
 ## Usage
 
-Install [Vite+](https://viteplus.dev), which installs the packages and runs every task, and [Rust](https://www.rust-lang.org/tools/install), whose toolchain version the repository pins. The site is written in TypeScript with [Effect](https://effect.website) and [plover](https://github.com/masseater/plover) and runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/), deployed with [Alchemy](https://alchemy.run). The tool takes the songs of a singer from [VocaDB](https://vocadb.net) and the thumbnails of their videos from Niconico and YouTube.
+Install [Vite+](https://viteplus.dev), which installs the packages and runs every task, and [Rust](https://www.rust-lang.org/tools/install), whose toolchain version the repository pins. The site is written in TypeScript with [Effect](https://effect.website) and [plover](https://github.com/masseater/plover) and runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/), deployed with [Alchemy](https://alchemy.run). The tool takes the songs of a singer from [VocaDB](https://vocadb.net) and the thumbnails of their videos from [Niconico](https://www.nicovideo.jp) and [YouTube](https://www.youtube.com).
 
 ```sh
 vp install
