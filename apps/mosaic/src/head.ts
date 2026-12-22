@@ -1,5 +1,5 @@
-import type { PageHead } from "@r_masseater/plover";
 import { verbatim } from "@r_masseater/plover";
+import type { pages } from "@r_masseater/plover";
 import { Array as Arr, Option, pipe } from "effect";
 import type { HtmlHead } from "effect/ui/html";
 
@@ -10,6 +10,8 @@ import { creditsTitle } from "#/credits/index.ts";
 import { messages } from "#/messages.ts";
 import { cardHead, mosaicHead } from "#/mosaic-page/index.ts";
 import { mosaicTitle } from "#/mosaic/index.ts";
+
+type PageHead = ReturnType<ReturnType<typeof pages>["headOf"]>;
 
 const characterName = (slug: string): string =>
   pipe(

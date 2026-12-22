@@ -1,5 +1,4 @@
-import { Overlay, Pulse, Text, Tone, VisuallyHidden, pulseStepOf } from "@r_masseater/plover/ui";
-import type { HtmlElement } from "@r_masseater/plover/ui";
+import { Overlay, Pulse, Text, tones, VisuallyHidden, pulseStepOf } from "@r_masseater/plover/ui";
 import { Array, pipe } from "effect";
 import type { Html } from "effect/ui/html";
 
@@ -59,7 +58,7 @@ const LoadingCell = <Msg>({
     });
 
 /** @stability experimental */
-export const MosaicLoading = <Msg>(html: Html.H<Msg>): HtmlElement<Msg, "div"> => {
+export const MosaicLoading = <Msg>(html: Html.H<Msg>): ReturnType<Html.H<Msg>["div"]["attr"]> => {
   const rects = pipe(
     cells,
     Array.map((cell) => LoadingCell({ html, cell })),
@@ -69,6 +68,6 @@ export const MosaicLoading = <Msg>(html: Html.H<Msg>): HtmlElement<Msg, "div"> =
     .attrs({ viewBox: VIEW_BOX, width: SIZE, "aria-hidden": "true" })
     .children(rects);
   return Overlay(html.div, { at: "fill" }).children(
-    Text(html.div, { tone: Tone.primary }).children(status, grid),
+    Text(html.div, { tone: tones().primary }).children(status, grid),
   );
 };

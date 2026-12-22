@@ -9,7 +9,6 @@ import {
   Surface,
   Text,
 } from "@r_masseater/plover/ui";
-import type { HtmlElement } from "@r_masseater/plover/ui";
 import type { Html } from "effect/ui/html";
 
 import { messages } from "#/messages.ts";
@@ -29,7 +28,7 @@ export const TileCard = <Msg>({
   tile: TileList[number];
   crop: Crop;
   onClose: Msg;
-}>): HtmlElement<Msg, "aside"> => {
+}>): ReturnType<Html.H<Msg>["aside"]["attr"]> => {
   const [, name, artist, url, service] = tile;
   const icon = ServiceIcon({ html, service, size: "md" });
   const shownName = verbatim(name);

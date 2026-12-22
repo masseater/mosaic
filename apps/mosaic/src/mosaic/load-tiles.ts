@@ -1,4 +1,4 @@
-import { Access, Query, withHttpClient } from "@r_masseater/plover";
+import { publicAccess, queryService, withHttpClient } from "@r_masseater/plover";
 import { Schema } from "effect";
 
 import { Tiles } from "#/assign-tiles/index.ts";
@@ -13,8 +13,8 @@ export const tilesFile = jsonFile({ span: "mosaic.tiles", schema: Tiles });
 const MOST_TILES = 100_000;
 
 /** @stability experimental */
-export class LoadTiles extends Query.Service<LoadTiles>()({
-  access: Access.public,
+export class LoadTiles extends queryService<LoadTiles>()({
+  access: publicAccess(),
   args: { path: Schema.String },
   success: Tiles,
   maxItems: MOST_TILES,

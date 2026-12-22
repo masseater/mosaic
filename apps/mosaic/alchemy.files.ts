@@ -12,7 +12,7 @@ import { ZONE, BASE_PATH } from "./src/config/index.ts";
 
 export default Stack(
   APP_NAME,
-  tracedStackProps,
+  tracedStackProps(),
   Effect.gen(function* stack() {
     const { stage } = yield* Stack;
     const character = yield* Option.match(

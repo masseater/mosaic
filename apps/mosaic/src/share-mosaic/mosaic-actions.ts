@@ -1,5 +1,4 @@
 import { ButtonLink, Cluster } from "@r_masseater/plover/ui";
-import type { HtmlElement } from "@r_masseater/plover/ui";
 import { Array, pipe } from "effect";
 import type { Html } from "effect/ui/html";
 
@@ -13,7 +12,9 @@ export const MosaicActions = <Msg>({
   html,
   slug,
   seed,
-}: Readonly<{ html: Html.H<Msg>; slug: string; seed: number }>): HtmlElement<Msg, "div"> => {
+}: Readonly<{ html: Html.H<Msg>; slug: string; seed: number }>): ReturnType<
+  Html.H<Msg>["div"]["attr"]
+> => {
   const text = shareText({ slug, seed });
   const shares = pipe(
     SHARE_TARGETS,

@@ -1,6 +1,5 @@
 import { shownList, verbatim } from "@r_masseater/plover";
 import { Heading, Link, List, Text, Main } from "@r_masseater/plover/ui";
-import type { HtmlElement } from "@r_masseater/plover/ui";
 import { Array, Layer, Option, Schema, pipe } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { Component } from "effect/ui";
@@ -31,7 +30,9 @@ const creditOf = (slug: string): readonly string[] =>
 const sourceItems = <Msg>({
   html,
   slug,
-}: Readonly<{ html: Html.H<Msg>; slug: string }>): readonly HtmlElement<Msg, "li">[] =>
+}: Readonly<{ html: Html.H<Msg>; slug: string }>): readonly ReturnType<
+  Html.H<Msg>["li"]["attr"]
+>[] =>
   pipe(
     [...creditOf(slug), ...SOURCES],
     Array.map((line) => html.li.key(line).children(verbatim(line))),

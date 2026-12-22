@@ -1,5 +1,4 @@
 import { List } from "@r_masseater/plover/ui";
-import type { HtmlElement } from "@r_masseater/plover/ui";
 import { Array, Order, pipe } from "effect";
 import type { Html } from "effect/ui/html";
 
@@ -35,7 +34,9 @@ const byArtistThenName = Order.combine(
 export const CreditsList = <Msg>({
   html,
   tiles,
-}: Readonly<{ html: Html.H<Msg>; tiles: readonly Entry[] }>): HtmlElement<Msg, "ol"> =>
+}: Readonly<{ html: Html.H<Msg>; tiles: readonly Entry[] }>): ReturnType<
+  Html.H<Msg>["ol"]["attr"]
+> =>
   List(html.ol, { divided: true, gap: "sm" })
     .attrs({ role: "list" })
     .children(

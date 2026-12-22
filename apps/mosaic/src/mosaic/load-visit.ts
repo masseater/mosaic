@@ -1,4 +1,4 @@
-import { Access, Query, withHttpClient } from "@r_masseater/plover";
+import { publicAccess, queryService, withHttpClient } from "@r_masseater/plover";
 import { Schema } from "effect";
 
 import { PublishedMosaic } from "#/assign-tiles/index.ts";
@@ -15,8 +15,8 @@ const VisitSchema = Schema.Struct({
 });
 
 /** @stability experimental */
-export class LoadVisit extends Query.Service<LoadVisit>()({
-  access: Access.public,
+export class LoadVisit extends queryService<LoadVisit>()({
+  access: publicAccess(),
   args: { slug: Schema.String, seed: Schema.Int },
   success: VisitSchema,
   error: FileUnavailable,

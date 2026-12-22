@@ -1,9 +1,10 @@
 import { Icon } from "@r_masseater/plover/ui";
-import type { IconSize, SvgIconElement } from "@r_masseater/plover/ui";
 import { Option, Record } from "effect";
 import type { Html } from "effect/ui/html";
 import { siNiconico, siYoutube } from "simple-icons";
 import type { SimpleIcon } from "simple-icons";
+
+type IconSize = NonNullable<Parameters<typeof Icon>[1]["size"]>;
 
 /** @hime5 mosaic.service-icon.icons */
 const ICONS: Readonly<Record<string, SimpleIcon>> = {
@@ -22,7 +23,7 @@ export const BrandIcon = <Msg>({
   path: string;
   fill: string;
   size?: IconSize | undefined;
-}>): SvgIconElement<Msg> =>
+}>): ReturnType<Html.H<Msg>["svg"]["attr"]> =>
   Icon(html, {
     node: [["path", { ...Record.singleton("d", path), fill, stroke: "none" }]],
     size,
@@ -34,7 +35,7 @@ export const ServiceIcon = <Msg>({
   service,
   size,
 }: Readonly<{ html: Html.H<Msg>; service: string; size?: IconSize | undefined }>):
-  | SvgIconElement<Msg>
+  | ReturnType<Html.H<Msg>["svg"]["attr"]>
   | string =>
   Option.match(Record.get(ICONS, service), {
     onNone: () => service,

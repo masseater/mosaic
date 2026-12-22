@@ -1,6 +1,5 @@
 import { verbatim } from "@r_masseater/plover";
 import { Button, Input, List, Scroller, Stack, Surface, Text } from "@r_masseater/plover/ui";
-import type { HtmlElement } from "@r_masseater/plover/ui";
 import { Array, pipe } from "effect";
 import type { Html } from "effect/ui/html";
 
@@ -20,9 +19,8 @@ const HitItem = <Msg>({
   html,
   hit,
   onChoose,
-}: Readonly<{ html: Html.H<Msg>; hit: Hit; onChoose: (tile: number) => Msg }>): HtmlElement<
-  Msg,
-  "li"
+}: Readonly<{ html: Html.H<Msg>; hit: Hit; onChoose: (tile: number) => Msg }>): ReturnType<
+  Html.H<Msg>["li"]["attr"]
 > => {
   const name = verbatim(hit.name);
   const artist = verbatim(hit.artist);
@@ -42,7 +40,7 @@ const hitItems = <Msg>({
   tiles,
   query,
   onChoose,
-}: ResultsInput<Msg>): readonly HtmlElement<Msg, "li">[] => {
+}: ResultsInput<Msg>): readonly ReturnType<Html.H<Msg>["li"]["attr"]>[] => {
   const hits = searchTiles({ tiles, query });
   if (Array.isReadonlyArrayEmpty(hits)) {
     return [Text(html.li, { quiet: true }).children(messages.text("nothing"))];
@@ -53,7 +51,9 @@ const hitItems = <Msg>({
   );
 };
 
-const resultsOf = <Msg>(input: ResultsInput<Msg>): readonly HtmlElement<Msg, "div">[] => {
+const resultsOf = <Msg>(
+  input: ResultsInput<Msg>,
+): readonly ReturnType<Html.H<Msg>["div"]["attr"]>[] => {
   if (!hasQuery(input.query)) {
     return [];
   }
@@ -77,7 +77,7 @@ export const TileSearch = <Msg>({
   tiles: TileList;
   onSearch: (query: string) => Msg;
   onChoose: (tile: number) => Msg;
-}>): HtmlElement<Msg, "div"> =>
+}>): ReturnType<Html.H<Msg>["div"]["attr"]> =>
   Stack(html.div, { gap: "xs" }).children(
     Input(html, {
       label: messages.text("searchPlaceholder"),

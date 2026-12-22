@@ -1,4 +1,4 @@
-import { Access, Query, withHttpClient } from "@r_masseater/plover";
+import { publicAccess, queryService, withHttpClient } from "@r_masseater/plover";
 import { Effect, Schema } from "effect";
 
 import { Tiles } from "#/assign-tiles/index.ts";
@@ -8,8 +8,8 @@ import { FileUnavailable, loadAssignedTiles, loadVisit } from "#/mosaic/index.ts
 const MOST_TILES = 100_000;
 
 /** @stability experimental */
-export class LoadCredits extends Query.Service<LoadCredits>()({
-  access: Access.public,
+export class LoadCredits extends queryService<LoadCredits>()({
+  access: publicAccess(),
   args: { slug: Schema.String, seed: Schema.Int },
   success: Tiles,
   maxItems: MOST_TILES,

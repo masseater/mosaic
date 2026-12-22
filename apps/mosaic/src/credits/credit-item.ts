@@ -1,5 +1,4 @@
 import { Cluster, Link, Text, VisuallyHidden } from "@r_masseater/plover/ui";
-import type { HtmlElement } from "@r_masseater/plover/ui";
 import type { Html } from "effect/ui/html";
 
 import type { Tile } from "#/assign-tiles/index.ts";
@@ -9,7 +8,9 @@ import { ServiceIcon } from "#/ui/index.ts";
 export const CreditItem = <Msg>({
   html,
   tile: [cell, name, artist, url, service],
-}: Readonly<{ html: Html.H<Msg>; tile: typeof Tile.Type }>): HtmlElement<Msg, "li"> =>
+}: Readonly<{ html: Html.H<Msg>; tile: typeof Tile.Type }>): ReturnType<
+  Html.H<Msg>["li"]["attr"]
+> =>
   Cluster(html.li, { gap: "sm", align: "baseline" })
     .key(`${cell}`)
     .children(
