@@ -22,7 +22,6 @@
     "@better-auth/passkey": "catalog:",
     "@capsizecss/core": "catalog:",
     "@capsizecss/metrics": "catalog:",
-    "@distilled.cloud/cloudflare": "catalog:stack",
     "@effect/platform-node": "catalog:",
     "@effect/platform-node-shared": "catalog:",
     "@effect/sql-d1": "catalog:stack",
