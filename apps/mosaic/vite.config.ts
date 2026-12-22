@@ -39,20 +39,14 @@ export default mergeConfig(
     },
     run: {
       tasks: {
-        "daily:items": { command: "node bin/items.ts", cache: false },
-        character: {
-          command: ["cargo build --release --locked -p mosaic", "node bin/character.ts"],
-          cache: false,
-        },
-        daily: { command: [], dependsOn: ["character"] },
-        "daily:persist": { command: [], cache: false },
-        "daily:deploy": { command: [], dependsOn: ["deploy:mosaic-files"] },
+        characters: { command: "node bin/characters.ts", cache: false },
+        tool: { command: "cargo build --release --locked -p mosaic", cache: false },
+        character: { command: "node bin/character.ts", cache: false },
         "cargo-test": { command: "cargo test -p mosaic", cache },
         live: { command: "node bin/live.ts", cache: false },
         "deploy:production": { command: [], dependsOn: ["live"] },
-        "daily:after": { command: [], dependsOn: ["deploy:production"] },
-        "deploy:mosaic-files": {
-          command: "ALCHEMY_STAGE=$ITEM alchemy deploy alchemy.files.ts --yes",
+        "deploy:character": {
+          command: "ALCHEMY_STAGE=$CHARACTER alchemy deploy alchemy.files.ts --yes",
           cache: false,
         },
       },

@@ -3,6 +3,6 @@ import { enableCompileCache } from "node:module";
 
 enableCompileCache();
 
-const { runItems } = await import("#/items-command.ts");
+const { runCharacters } = await import("#/characters-command.ts");
 
-runItems();
+runCharacters();

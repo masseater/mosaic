@@ -1,6 +1,22 @@
-import { mustSucceed, succeeds, warn, writeOutputs } from "@r_masseater/node-repo/github-workflow";
+import {
+  getJson,
+  mustSucceed,
+  succeeds,
+  warn,
+  writeOutputs,
+} from "@r_masseater/node-repo/github-workflow";
 import { runMain } from "@r_masseater/node-repo/node-main";
-import { Config, Duration, Effect, FileSystem, Option, Path, pipe } from "effect";
+import {
+  Array as Arr,
+  Config,
+  Duration,
+  Effect,
+  FileSystem,
+  Option,
+  Path,
+  Schema,
+  pipe,
+} from "effect";
 
 /** @hime5 mosaic.character-command.cache */
 const CACHE = "apps/mosaic/crate/.cache";
@@ -63,6 +79,43 @@ const copied = Effect.fn(function* copied(from: string, to: string) {
   );
 });
 
+/** @hime5 mosaic.character-command.artifacts */
+const Artifacts = Schema.Struct({
+  artifacts: Schema.Array(Schema.Struct({ expired: Schema.Boolean })),
+});
+
+const isKept = Effect.fn(function* isKept(name: string) {
+  const { artifacts } = yield* getJson(Artifacts)(`actions/artifacts?name=${name}&per_page=100`);
+  return pipe(
+    artifacts,
+    Arr.some(({ expired }) => !expired),
+  );
+});
+
+const restored = Effect.fn(function* restored(name: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const directory = yield* fs.makeTempDirectoryScoped();
+  const persist = yield* inRepository(PERSIST);
+  yield* fs.makeDirectory(persist, { recursive: true });
+  yield* mustSucceed({
+    command: "gh",
+    args: ["run", "download", "--name", name, "--dir", directory],
+  });
+  yield* mustSucceed({
+    command: "tar",
+    args: ["--zstd", "-xf", path.join(directory, "fetched.tar.zst"), "-C", persist],
+  });
+}, Effect.scoped);
+
+const lastFetched = Effect.fn(function* lastFetched(slug: string) {
+  const name = `fetched-${slug}`;
+  const kept = yield* isKept(name);
+  if (kept) {
+    yield* restored(name);
+  }
+});
+
 const directoriesOf = Effect.fn(function* directoriesOf(slug: string) {
   const path = yield* Path.Path;
   const cache = yield* inRepository(CACHE);
@@ -120,8 +173,9 @@ const buildWithinBudget = Effect.fn(function* buildWithinBudget(slug: string) {
 
 /** @hime5 mosaic.character-command.character */
 const character = Effect.gen(function* character() {
-  const slug = yield* Config.String("ITEM");
+  const slug = yield* Config.String("CHARACTER");
   const { cache, persist } = yield* directoriesOf(slug);
+  yield* lastFetched(slug);
   yield* copied(persist, cache);
   const outcome = yield* pipe(
     buildWithinBudget(slug),

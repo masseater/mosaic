@@ -2,7 +2,9 @@
 
 This workspace is the site at `masseater.dev/mosaic`. It shows mosaic art made from the video thumbnails of each character.
 
-`crate/` holds the Rust tool that builds the files the site serves for each character, and `bin/character.ts` and `bin/items.ts` run it. In one measurement, a cold run of miku took 2 h 40 min to crawl VocaDB, 57 min to fetch the thumbnails, 3 min to solve and about 22 min per site variant (8 variants), which is more than one job allows. Later runs fetch only the new songs.
+`crate/` holds the Rust tool that builds the files the site serves for each character, and `bin/character.ts` runs its steps for one character. In one measurement, a cold run of miku took 2 h 40 min to crawl VocaDB, 57 min to fetch the thumbnails, 3 min to solve and about 22 min per site variant (8 variants), which is more than one job allows. Later runs fetch only the new songs.
+
+The `build-characters` workflow builds the tool once, runs it in one job per character, deploys the files of each character and then the site. Dispatch it with `only` set to a slug to build one character. It keeps what a build fetched as the artifact `fetched-<slug>` for 90 days, from which the next build goes on, and a build that runs out of time dispatches the workflow again for its character.
 
 Each thumbnail is one real mosaic piece, with no overlay or color correction. The loading screen is only a blinking 3x3, with no title, description or button. Place edge thumbnails whole, with no mask, and show the outline by the arrangement. After loading, thumbnails still gather from four sides, and the search field and footer appear after that, except the footer with the rights notice, which shows from the start for LCP. Put the credits page's headings, illustration sources, API lines and the list of videos (title, author, service) in its first HTML, and write the number of videos nowhere. The README lists where the site is published, then the steps of the build tool.
 
