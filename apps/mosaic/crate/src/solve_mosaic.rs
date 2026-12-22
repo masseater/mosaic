@@ -7,7 +7,8 @@ use anyhow::{Context, Result, bail, ensure};
 use image::{GrayImage, RgbImage, RgbaImage};
 use rayon::prelude::*;
 
-use crate::character::{Character, Target};
+use crate::artist_picture::original_picture;
+use crate::character::{Character, Source, Target};
 use crate::image::{
     BLOCKS, BLOCKS_X, BLOCKS_Y, CHANNELS, FEATURES, Filter, TILE_ASPECT, oklab, resize_gray,
     resize_rgb,
@@ -59,12 +60,23 @@ fn member(archive: &[u8], name: &str) -> Result<Vec<u8>> {
     bail!("zip に {name} が無い")
 }
 
+fn downloaded(url: &str) -> Result<Vec<u8>> {
+    get(url).with_context(|| format!("元画像を取れなかった: {url}"))
+}
+
+fn original(source: &Source) -> Result<Vec<u8>> {
+    match source {
+        Source::Vocadb { vocadb_artist_id } => downloaded(&original_picture(*vocadb_artist_id)?),
+        Source::Download {
+            url,
+            member: Some(name),
+        } => member(&downloaded(url)?, name),
+        Source::Download { url, member: None } => downloaded(url),
+    }
+}
+
 fn part(target: &Target) -> Result<RgbaImage> {
-    let raw = get(&target.url).with_context(|| format!("元画像を取れなかった: {}", target.url))?;
-    let bytes = match &target.member {
-        Some(name) => member(&raw, name)?,
-        None => raw,
-    };
+    let bytes = original(&target.source)?;
     let mut image = image::load_from_memory(&bytes)?.to_rgba8();
     for pixel in image.pixels_mut() {
         if pixel.0[3] < target.alpha_floor {

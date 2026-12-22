@@ -1,5 +1,6 @@
 use anyhow::Result;
 
+mod artist_picture;
 mod assignment;
 mod build_pool;
 mod build_site;

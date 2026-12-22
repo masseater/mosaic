@@ -5,7 +5,7 @@
     "vocadbArtistId": 1,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/1.png"
+        "vocadbArtistId": 1
       }
     ],
     "credit": "イラスト: KEI © Crypton Future Media, INC. www.piapro.net",
@@ -57,10 +57,10 @@
     "vocadbArtistId": 129575,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/86363.png"
+        "vocadbArtistId": 86363
       },
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/86365.png"
+        "vocadbArtistId": 86365
       }
     ],
     "credit": "イラスト: A.I.VOICE 琴葉 茜・葵 © AI,Inc.",
@@ -77,7 +77,7 @@
     "vocadbArtistId": 134288,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/134288.png"
+        "vocadbArtistId": 134288
       }
     ],
     "credit": "イラスト: 文倉十 © VOCALOMAKETS",
@@ -94,7 +94,7 @@
     "vocadbArtistId": 504,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/504.png"
+        "vocadbArtistId": 504
       }
     ],
     "credit": "イラスト: 赤坂アカ © 1st PLACE Co., Ltd.",
@@ -111,7 +111,7 @@
     "vocadbArtistId": 83928,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/83928.png"
+        "vocadbArtistId": 83928
       }
     ],
     "credit": "イラスト: PALOW. © KAMITSUBAKI STUDIO",
@@ -128,7 +128,7 @@
     "vocadbArtistId": 2,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/2.png"
+        "vocadbArtistId": 2
       }
     ],
     "credit": "イラスト: KEI © Crypton Future Media, INC. www.piapro.net",
@@ -145,7 +145,7 @@
     "vocadbArtistId": 14,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/14.png"
+        "vocadbArtistId": 14
       }
     ],
     "credit": "イラスト: KEI © Crypton Future Media, INC. www.piapro.net",
@@ -162,7 +162,7 @@
     "vocadbArtistId": 3,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/3.png"
+        "vocadbArtistId": 3
       }
     ],
     "credit": "イラスト: ゆうきまさみ © INTERNET Co., Ltd.",
@@ -179,7 +179,7 @@
     "vocadbArtistId": 15,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/15.png"
+        "vocadbArtistId": 15
       }
     ],
     "credit": "イラスト: KEI © Crypton Future Media, INC. www.piapro.net",
@@ -196,7 +196,7 @@
     "vocadbArtistId": 71,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/9805.png"
+        "vocadbArtistId": 9805
       }
     ],
     "credit": "© Crypton Future Media, INC. www.piapro.net",
@@ -213,7 +213,7 @@
     "vocadbArtistId": 21165,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/21165.png"
+        "vocadbArtistId": 21165
       }
     ],
     "credit": "© v flower project",
@@ -230,7 +230,7 @@
     "vocadbArtistId": 803,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/803.png"
+        "vocadbArtistId": 803
       }
     ],
     "credit": "イラスト: derenta © 飴屋/菖蒲",
@@ -247,7 +247,7 @@
     "vocadbArtistId": 176,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/176.png"
+        "vocadbArtistId": 176
       }
     ],
     "credit": "© Crypton Future Media, INC. www.piapro.net",
@@ -264,7 +264,7 @@
     "vocadbArtistId": 170649,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/170649.png"
+        "vocadbArtistId": 170649
       }
     ],
     "credit": "© MTK/INTERNET Co., Ltd.",
@@ -281,7 +281,7 @@
     "vocadbArtistId": 106530,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/106530.png"
+        "vocadbArtistId": 106530
       }
     ],
     "credit": "イラスト: 江戸村ににこ © SSS LLC.",
@@ -298,7 +298,7 @@
     "vocadbArtistId": 12,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/12.png"
+        "vocadbArtistId": 12
       }
     ],
     "credit": "イラスト: 三浦建太郎 © INTERNET Co., Ltd.",
@@ -315,7 +315,7 @@
     "vocadbArtistId": 99757,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/99757.png"
+        "vocadbArtistId": 99757
       }
     ],
     "credit": "イラスト: チェリ子 © Techno-Speech, Inc.",
@@ -332,7 +332,7 @@
     "vocadbArtistId": 191,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/191.png"
+        "vocadbArtistId": 191
       }
     ],
     "credit": "© AH-Software Co., Ltd.",
@@ -349,7 +349,7 @@
     "vocadbArtistId": 77,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/77.png"
+        "vocadbArtistId": 77
       }
     ],
     "credit": "イラスト: オカマ © AH-Software Co., Ltd.",
@@ -366,7 +366,7 @@
     "vocadbArtistId": 103592,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/103592.png"
+        "vocadbArtistId": 103592
       }
     ],
     "credit": "イラスト: 手島nari © TOKYO6 ENTERTAINMENT",
@@ -383,7 +383,7 @@
     "vocadbArtistId": 85853,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/85853.png"
+        "vocadbArtistId": 85853
       }
     ],
     "credit": "イラスト: 手島nari © TOKYO6 ENTERTAINMENT",
@@ -400,7 +400,7 @@
     "vocadbArtistId": 94959,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/94959.png"
+        "vocadbArtistId": 94959
       }
     ],
     "credit": "イラスト: 手島nari © TOKYO6 ENTERTAINMENT",
@@ -417,7 +417,7 @@
     "vocadbArtistId": 66906,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/66906.png"
+        "vocadbArtistId": 66906
       }
     ],
     "credit": "© Dreamtonics Co., Ltd.",
@@ -434,7 +434,7 @@
     "vocadbArtistId": 132241,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/132241.png"
+        "vocadbArtistId": 132241
       }
     ],
     "credit": "© AH-Software Co., Ltd.",
@@ -451,7 +451,7 @@
     "vocadbArtistId": 172667,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/172667.png",
+        "vocadbArtistId": 172667,
         "alphaFloor": 64
       }
     ],
@@ -469,7 +469,7 @@
     "vocadbArtistId": 172646,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/172646.png"
+        "vocadbArtistId": 172646
       }
     ],
     "credit": "© canon",
@@ -486,7 +486,7 @@
     "vocadbArtistId": 133742,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/133742.png"
+        "vocadbArtistId": 133742
       }
     ],
     "credit": "イラスト: 捨て犬A・最",
@@ -503,7 +503,7 @@
     "vocadbArtistId": 134289,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/134289.png"
+        "vocadbArtistId": 134289
       }
     ],
     "credit": "イラスト: 文倉十 © VOCALOMAKETS",
@@ -520,7 +520,7 @@
     "vocadbArtistId": 76317,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/76317.png"
+        "vocadbArtistId": 76317
       }
     ],
     "credit": "イラスト: Superstellar © Eclipsed Sounds",
@@ -537,7 +537,7 @@
     "vocadbArtistId": 146,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/146.png"
+        "vocadbArtistId": 146
       }
     ],
     "credit": "イラスト: コザキユースケ © AH-Software Co., Ltd.",
@@ -554,7 +554,7 @@
     "vocadbArtistId": 119812,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/98107.png"
+        "vocadbArtistId": 98107
       }
     ],
     "credit": "© SSS LLC.",
@@ -571,7 +571,7 @@
     "vocadbArtistId": 139,
     "targets": [
       {
-        "url": "https://static.vocadb.net/img/Artist/mainOrig/139.png"
+        "vocadbArtistId": 139
       }
     ],
     "credit": "イラスト: KEI © INTERNET Co., Ltd.",
