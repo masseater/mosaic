@@ -1,0 +1,136 @@
+name: build-characters
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: Build only the character with this slug, such as teto. Empty builds every character.
+        type: string
+        default: ""
+
+permissions: {}
+
+env:
+  TAKUMI_GUARD_TOKEN: ${{ secrets.TAKUMI_GUARD_TOKEN }}
+
+jobs:
+  plan:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      characters: ${{ steps.characters.outputs.characters }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: masseater/ecosystems/.github/shared-actions/setup@a1a9677f7132facc3bc114e912a56d88347cb345
+        with:
+          cache: "true"
+          toolchain: native
+      - id: characters
+        run: vp run -r characters
+        env:
+          ONLY: ${{ inputs.only }}
+      - run: vp run -r tool
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tool
+          path: target/release/mosaic
+          if-no-files-found: error
+          retention-days: 7
+
+  build:
+    needs: plan
+    name: ${{ matrix.character }}
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        character: ${{ fromJSON(needs.plan.outputs.characters) }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: build-${{ matrix.character }}
+    permissions:
+      actions: write
+      contents: read
+      id-token: write
+    env:
+      CHARACTER: ${{ matrix.character }}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://127.0.0.1:4318
+      OTEL_TRACES_EXPORTER: otlp
+      OTEL_LOGS_EXPORTER: otlp
+      OTEL_METRICS_EXPORTER: otlp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: masseater/ecosystems/.github/shared-actions/setup@a1a9677f7132facc3bc114e912a56d88347cb345
+        with:
+          cache: "true"
+          toolchain: tools
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tool
+          path: target/release
+      - run: chmod +x target/release/mosaic
+      - id: character
+        run: vp run -r character
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_INDEX: ${{ strategy.job-index }}
+      - if: steps.character.outputs.deploy == 'true'
+        uses: masseater/ecosystems/.github/shared-actions/credentials@a1a9677f7132facc3bc114e912a56d88347cb345
+        with:
+          only: ""
+      - if: steps.character.outputs.deploy == 'true'
+        run: vp run -r deploy:character
+      - if: ${{ !cancelled() }}
+        run: tar --zstd -cf "$RUNNER_TEMP/fetched.tar.zst" -C apps/mosaic/crate/.persist .
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fetched-${{ matrix.character }}
+          path: ${{ runner.temp }}/fetched.tar.zst
+          compression-level: 0
+          retention-days: 90
+      - if: always()
+        uses: masseater/ecosystems/.github/shared-actions/telemetry-files@a1a9677f7132facc3bc114e912a56d88347cb345
+        with:
+          suffix: -${{ matrix.character }}
+      - if: steps.character.outputs.resume == 'true'
+        run: gh workflow run build-characters.yml --ref main -f only="$CHARACTER"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  deploy:
+    needs: build
+    if: ${{ !cancelled() && needs.build.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: deploy
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: masseater/ecosystems/.github/shared-actions/credentials@a1a9677f7132facc3bc114e912a56d88347cb345
+        with:
+          only: ""
+      - uses: masseater/ecosystems/.github/shared-actions/setup@a1a9677f7132facc3bc114e912a56d88347cb345
+        with:
+          cache: "true"
+          toolchain: none
+      - run: vp run -r deploy:production
+
+  finished:
+    needs: [plan, build, deploy]
+    if: always()
+    permissions:
+      actions: read
+      contents: read
+    uses: masseater/ecosystems/.github/workflows/finished.yml@a1a9677f7132facc3bc114e912a56d88347cb345
