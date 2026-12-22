@@ -1,6 +1,5 @@
-import { warn } from "@r_masseater/node-repo/github-workflow";
-import { runMain } from "@r_masseater/node-repo/node-main";
 import { Effect, FileSystem, Option, Path, Schedule } from "effect";
+import { Command } from "effect/cli";
 import { HttpClient, HttpClientResponse } from "effect/http";
 
 import { manifestPath } from "#/assign-tiles/index.ts";
@@ -41,7 +40,8 @@ const published = Effect.fn(function* published(file: string, text: string) {
 const prerendered = Effect.fn(function* prerendered(slug: string) {
   const manifest = yield* retried(manifestPath(slug)).pipe(Effect.option);
   yield* Option.match(manifest, {
-    onNone: () => warn(`${slug} has no published manifest, so its pages have no card image`),
+    onNone: () =>
+      Effect.logWarning(`${slug} has no published manifest, so its pages have no card image`),
     onSome: (text) => published(manifestPath(slug), text),
   });
 });
@@ -52,6 +52,8 @@ const live = Effect.forEach(CHARACTERS, ({ slug }) => prerendered(slug), {
   discard: true,
 });
 
-export const runLive = (): void => {
-  runMain("mosaic-live")(live);
-};
+/**
+ * @hime5 mosaic.live-command.command
+ * @internal
+ */
+export const command = Command.make("mosaic-live", {}, () => live);

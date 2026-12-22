@@ -1,6 +1,5 @@
 import { untilUnmount } from "@r_masseater/plover";
 import { Frame } from "@r_masseater/plover/ui";
-import type { HtmlElement } from "@r_masseater/plover/ui";
 import { Effect, Option, Schema } from "effect";
 import { Mount } from "effect/ui";
 import type { Html } from "effect/ui/html";
@@ -43,7 +42,7 @@ const DrawCrop = Mount.make(
 export const TileCrop = <Msg>({
   html,
   crop,
-}: Readonly<{ html: Html.H<Msg>; crop: Crop }>): HtmlElement<Msg, "canvas"> =>
+}: Readonly<{ html: Html.H<Msg>; crop: Crop }>): ReturnType<Html.H<Msg>["canvas"]["attr"]> =>
   Frame(html.canvas)
     .key(crop.url)
     .attrs({ width: String(crop.width), height: String(crop.height) })

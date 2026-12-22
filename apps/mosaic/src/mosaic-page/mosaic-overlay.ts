@@ -1,5 +1,4 @@
 import { Cluster, Overlay } from "@r_masseater/plover/ui";
-import type { HtmlElement } from "@r_masseater/plover/ui";
 import { Option, pipe } from "effect";
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
@@ -33,7 +32,7 @@ const Toolbar = ({
   tiles,
 }: Readonly<
   { html: Html.H<MosaicMessageValue> } & Pick<OverlayState, "visit" | "search" | "tiles">
->): HtmlElement<MosaicMessageValue, "header"> =>
+>): ReturnType<Html.H<MosaicMessageValue>["header"]["attr"]> =>
   Overlay(Cluster(html.header, { justify: "end", align: "start", gap: "sm" }), {
     at: "top",
   }).children(

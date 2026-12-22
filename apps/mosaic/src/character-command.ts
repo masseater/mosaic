@@ -1,11 +1,5 @@
-import {
-  getJson,
-  mustSucceed,
-  succeeds,
-  warn,
-  writeOutputs,
-} from "@r_masseater/node-repo/github-workflow";
-import { runMain } from "@r_masseater/node-repo/node-main";
+import { writeOutputs } from "@r_masseater/node-repo/actions";
+import { run } from "@r_masseater/node-repo/process";
 import {
   Array as Arr,
   Config,
@@ -17,6 +11,7 @@ import {
   Schema,
   pipe,
 } from "effect";
+import { Command } from "effect/cli";
 
 /** @hime5 mosaic.character-command.cache */
 const CACHE = "apps/mosaic/crate/.cache";
@@ -79,13 +74,19 @@ const copied = Effect.fn(function* copied(from: string, to: string) {
   );
 });
 
+/** @hime5 mosaic.character-command.artifact */
+const Artifact = Schema.Struct({ expired: Schema.Boolean });
+
 /** @hime5 mosaic.character-command.artifacts */
-const Artifacts = Schema.Struct({
-  artifacts: Schema.Array(Schema.Struct({ expired: Schema.Boolean })),
-});
+const Artifacts = Schema.fromJsonString(Schema.Struct({ artifacts: Schema.Array(Artifact) }));
+
+const decodeArtifacts = Schema.decodeEffect(Artifacts);
 
 const isKept = Effect.fn(function* isKept(name: string) {
-  const { artifacts } = yield* getJson(Artifacts)(`actions/artifacts?name=${name}&per_page=100`);
+  const { artifacts } = yield* run("gh", [
+    "api",
+    `repos/{owner}/{repo}/actions/artifacts?name=${name}&per_page=100`,
+  ]).pipe(Effect.flatMap(decodeArtifacts));
   return pipe(
     artifacts,
     Arr.some(({ expired }) => !expired),
@@ -98,13 +99,9 @@ const restored = Effect.fn(function* restored(name: string) {
   const directory = yield* fs.makeTempDirectoryScoped();
   const persist = yield* inRepository(PERSIST);
   yield* fs.makeDirectory(persist, { recursive: true });
-  yield* mustSucceed({
-    command: "gh",
-    args: ["run", "download", "--name", name, "--dir", directory],
-  });
-  yield* mustSucceed({
-    command: "tar",
-    args: ["--zstd", "-xf", path.join(directory, "fetched.tar.zst"), "-C", persist],
+  yield* run("gh", ["run", "download", "--name", name, "--dir", directory], { show: true });
+  yield* run("tar", ["--zstd", "-xf", path.join(directory, "fetched.tar.zst"), "-C", persist], {
+    show: true,
   });
 }, Effect.scoped);
 
@@ -131,7 +128,8 @@ const OUTCOME = {
 } as const;
 
 const fetchSongs = Effect.fn(function* fetchSongs(mosaic: string, slug: string) {
-  const fetched = yield* succeeds({ command: mosaic, args: ["songs", slug] }).pipe(
+  const fetched = yield* run(mosaic, ["songs", slug], { show: true }).pipe(
+    Effect.isSuccess,
     Effect.timeoutOption(Duration.minutes(SONGS_MINUTES)),
   );
   const outcome = Option.match(fetched, {
@@ -139,7 +137,7 @@ const fetchSongs = Effect.fn(function* fetchSongs(mosaic: string, slug: string) 
     onSome: (done) => Option.liftPredicate(OUTCOME.failed, () => !done),
   });
   if (Option.isSome(outcome)) {
-    yield* warn(
+    yield* Effect.logWarning(
       `The songs of ${slug} were not all fetched, so the pool waits for the next run, which resumes from what was fetched`,
     );
   }
@@ -154,7 +152,7 @@ const build = Effect.fn(function* build(slug: string) {
   if (Option.isSome(stopped)) {
     return stopped.value;
   }
-  yield* Effect.forEach(STEPS, (step) => mustSucceed({ command: mosaic, args: [step, slug] }), {
+  yield* Effect.forEach(STEPS, (step) => run(mosaic, [step, slug], { show: true }), {
     concurrency: 1,
     discard: true,
   });
@@ -164,7 +162,7 @@ const build = Effect.fn(function* build(slug: string) {
 const buildWithinBudget = Effect.fn(function* buildWithinBudget(slug: string) {
   const outcome = yield* build(slug).pipe(Effect.timeoutOption(Duration.minutes(BUILD_MINUTES)));
   if (Option.isNone(outcome)) {
-    yield* warn(
+    yield* Effect.logWarning(
       `The build of ${slug} did not finish in ${String(BUILD_MINUTES)} minutes, so what was built is kept for the next run, which resumes from it`,
     );
   }
@@ -187,6 +185,8 @@ const character = Effect.gen(function* character() {
   });
 });
 
-export const runCharacter = (): void => {
-  runMain("mosaic-character")(character);
-};
+/**
+ * @hime5 mosaic.character-command.command
+ * @internal
+ */
+export const command = Command.make("mosaic-character", {}, () => character);

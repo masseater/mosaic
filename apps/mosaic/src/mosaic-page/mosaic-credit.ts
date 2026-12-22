@@ -8,7 +8,6 @@ import {
   Text,
   MainRegion,
 } from "@r_masseater/plover/ui";
-import type { HtmlElement } from "@r_masseater/plover/ui";
 import { Option } from "effect";
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
@@ -22,8 +21,8 @@ const creditsOf = <Msg>({
   slug,
   seed,
 }: Readonly<{ html: Html.H<Msg>; slug: string; seed: Option.Option<number> }>):
-  | HtmlElement<Msg, "a">
-  | HtmlElement<Msg, "span"> =>
+  | ReturnType<Html.H<Msg>["a"]["attr"]>
+  | ReturnType<Html.H<Msg>["span"]["attr"]> =>
   Option.match(seed, {
     onNone: () => html.span.children(messages.text("credits")),
     onSome: (found) =>
@@ -36,9 +35,8 @@ const MosaicCredit = <Msg>({
   html,
   slug,
   seed,
-}: Readonly<{ html: Html.H<Msg>; slug: string; seed: Option.Option<number> }>): HtmlElement<
-  Msg,
-  "footer"
+}: Readonly<{ html: Html.H<Msg>; slug: string; seed: Option.Option<number> }>): ReturnType<
+  Html.H<Msg>["footer"]["attr"]
 > => {
   const frame = Overlay(Cluster(html.footer, { justify: "center", gap: "md" }), { at: "bottom" });
   const source = Link(html, { href: SOURCE_URL, external: true }).children(messages.text("source"));
@@ -59,7 +57,7 @@ export const MosaicScreen = <Msg>({
   slug: string;
   seed: Option.Option<number>;
   body: View.Children<Msg, never>;
-}>): HtmlElement<Msg, "main"> => {
+}>): ReturnType<Html.H<Msg>["main"]["attr"]> => {
   const heading = Heading(html, { level: 1, hidden: true }).children(verbatim(mosaicTitle(slug)));
   return Fullscreen(MainRegion(html)).children(
     heading,

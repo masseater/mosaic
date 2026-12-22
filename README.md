@@ -2,7 +2,7 @@
 
 ![Mosaic logo](.github/logo.svg)
 
-Mosaic is a website for fans of virtual singers that redraws the official illustration of each singer on its list, such as Hatsune Miku and Kasane Teto, with nothing but the thumbnails of the videos that use the singer, and it is published on [masseater.dev](https://masseater.dev). This repository holds the site and the tool that builds the thumbnail files the site serves.
+Mosaic is a website for fans of virtual singers that redraws the official illustration of each singer on its list, such as Hatsune Miku and Kasane Teto, with nothing but the thumbnails of the videos that use the singer, and it is published on [masseater.dev](https://masseater.dev/mosaic/). This repository holds the site and the tool that builds the thumbnail files the site serves.
 
 ## Usage
 

@@ -1,11 +1,18 @@
-import { fail, writeOutputs } from "@r_masseater/node-repo/github-workflow";
-import { runMain } from "@r_masseater/node-repo/node-main";
+import { writeOutputs } from "@r_masseater/node-repo/actions";
 import { Array as Arr, Config, Effect, Schema, String as Str, pipe } from "effect";
+import { Command } from "effect/cli";
 
 import { CHARACTERS } from "#/characters/index.ts";
 
 /** @hime5 mosaic.characters-command.every */
 const EVERY = "";
+
+const taggedError = Schema.TaggedError;
+
+class UnknownCharacter extends taggedError<UnknownCharacter, { readonly brand: unique symbol }>()(
+  "UnknownCharacter",
+  { message: Schema.String },
+) {}
 
 const encodeSlugs = Schema.encodeEffect(Schema.fromJsonString(Schema.Array(Schema.String)));
 
@@ -18,11 +25,13 @@ const characters = Effect.gen(function* characters() {
     Arr.filter((slug) => Str.isEmpty(only) || slug === only),
   );
   if (Arr.isReadonlyArrayEmpty(slugs)) {
-    return yield* fail(`No character has the slug ${only}`);
+    return yield* UnknownCharacter.make({ message: `No character has the slug ${only}` });
   }
   return yield* writeOutputs({ characters: yield* encodeSlugs(slugs) });
 });
 
-export const runCharacters = (): void => {
-  runMain("mosaic-characters")(characters);
-};
+/**
+ * @hime5 mosaic.characters-command.command
+ * @internal
+ */
+export const command = Command.make("mosaic-characters", {}, () => characters);

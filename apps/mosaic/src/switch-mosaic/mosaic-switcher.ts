@@ -1,5 +1,4 @@
 import { Link, List, Overlay, Scroller, Surface, Text } from "@r_masseater/plover/ui";
-import type { HtmlElement } from "@r_masseater/plover/ui";
 import { Array, Effect, pipe } from "effect";
 import { Component, Mount } from "effect/ui";
 import type { Html } from "effect/ui/html";
@@ -21,7 +20,9 @@ const SwitcherLink = <Msg>({
   html,
   slug,
   current,
-}: Readonly<{ html: Html.H<Msg>; slug: string; current: boolean }>): HtmlElement<Msg, "li"> => {
+}: Readonly<{ html: Html.H<Msg>; slug: string; current: boolean }>): ReturnType<
+  Html.H<Msg>["li"]["attr"]
+> => {
   const link = Link(html, {
     href: AppRoute.print(AppRoute.Mosaic({ params: { slug }, search: {} })),
   });
@@ -42,7 +43,7 @@ const SwitcherLink = <Msg>({
 export const MosaicSwitcher = <Msg>({
   html,
   slug,
-}: Readonly<{ html: Html.H<Msg>; slug: string }>): HtmlElement<Msg, "nav"> => {
+}: Readonly<{ html: Html.H<Msg>; slug: string }>): ReturnType<Html.H<Msg>["nav"]["attr"]> => {
   const scroller = Scroller(Surface(html.nav, { padding: "sm" }), { maxHeight: "xs" });
   const links = pipe(
     CHARACTERS,

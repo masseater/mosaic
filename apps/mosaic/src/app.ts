@@ -37,7 +37,7 @@ export const app = pages(AppRoute, {
   },
   notFound: { head: notFoundHead, view: NotFoundPage },
   i18n: messages,
-  theme: pathSiteTheme,
+  theme: pathSiteTheme(),
   ...pathSitePages({
     basePath: BASE_PATH,
     name: messages.text("galleryTitle"),
