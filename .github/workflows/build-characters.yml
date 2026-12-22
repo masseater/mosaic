@@ -25,15 +25,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: masseater/ecosystems/.github/shared-actions/setup@a1a9677f7132facc3bc114e912a56d88347cb345
+      - id: setup
+        uses: masseater/ecosystems/.github/shared-actions/setup@a1a9677f7132facc3bc114e912a56d88347cb345
         with:
           cache: "true"
           toolchain: native
       - id: characters
+        working-directory: ${{ steps.setup.outputs.root }}
         run: vp run -r characters
         env:
           ONLY: ${{ inputs.only }}
-      - run: vp run -r tool
+      - working-directory: ${{ steps.setup.outputs.root }}
+        run: vp run -r tool
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tool
@@ -66,7 +69,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: masseater/ecosystems/.github/shared-actions/setup@a1a9677f7132facc3bc114e912a56d88347cb345
+      - id: setup
+        uses: masseater/ecosystems/.github/shared-actions/setup@a1a9677f7132facc3bc114e912a56d88347cb345
         with:
           cache: "true"
           toolchain: tools
@@ -76,6 +80,7 @@ jobs:
           path: target/release
       - run: chmod +x target/release/mosaic
       - id: character
+        working-directory: ${{ steps.setup.outputs.root }}
         run: vp run -r character
         env:
           GH_TOKEN: ${{ github.token }}
@@ -85,6 +90,7 @@ jobs:
         with:
           only: ""
       - if: steps.character.outputs.deploy == 'true'
+        working-directory: ${{ steps.setup.outputs.root }}
         run: vp run -r deploy:character
       - if: ${{ !cancelled() }}
         run: tar --zstd -cf "$RUNNER_TEMP/fetched.tar.zst" -C apps/mosaic/crate/.persist .
@@ -121,11 +127,13 @@ jobs:
       - uses: masseater/ecosystems/.github/shared-actions/credentials@a1a9677f7132facc3bc114e912a56d88347cb345
         with:
           only: ""
-      - uses: masseater/ecosystems/.github/shared-actions/setup@a1a9677f7132facc3bc114e912a56d88347cb345
+      - id: setup
+        uses: masseater/ecosystems/.github/shared-actions/setup@a1a9677f7132facc3bc114e912a56d88347cb345
         with:
           cache: "true"
           toolchain: none
-      - run: vp run -r deploy:production
+      - working-directory: ${{ steps.setup.outputs.root }}
+        run: vp run -r deploy:production
 
   finished:
     needs: [plan, build, deploy]
