@@ -18,7 +18,7 @@ catalog:
   "@opentelemetry/sdk-logs": 3.2.0
   "@opentelemetry/sdk-trace": 3.2.0
   "@r_masseater/cloudflare-site": 0.3.5
-  "@r_masseater/msch": 0.201.1
+  "@r_masseater/msch": 0.201.3
   "@r_masseater/node-repo": 0.20.0
   "@r_masseater/og-card": 0.3.2
   "@r_masseater/plover": 0.5.5

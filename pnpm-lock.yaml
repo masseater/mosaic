@@ -208,8 +208,8 @@ catalogs:
       specifier: 0.3.5
       version: 0.3.5
     '@r_masseater/msch':
-      specifier: 0.201.1
-      version: 0.201.1
+      specifier: 0.201.3
+      version: 0.201.3
     '@r_masseater/node-repo':
       specifier: 0.20.0
       version: 0.20.0
@@ -319,7 +319,7 @@ importers:
         version: 0.79.0
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.201.1(9c89fd14134390e81d382aebe809ddf1)
+        version: 0.201.3(9c89fd14134390e81d382aebe809ddf1)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -401,7 +401,7 @@ importers:
         version: 3.2.0(@opentelemetry/api@1.10.0)
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.201.1(9c89fd14134390e81d382aebe809ddf1)
+        version: 0.201.3(9c89fd14134390e81d382aebe809ddf1)
       '@r_masseater/og-card':
         specifier: 'catalog:'
         version: 0.3.2(@resvg/resvg-js@2.6.2)(effect@4.2.2(patch_hash=9112bdfaaefdd1a16fba31bb4ff72b89c7dec32a2b0bd44085bb3c9395ab66a1))(react@19.3.1)(satori@0.67.1)
@@ -2574,8 +2574,8 @@ packages:
       '@r_masseater/y8-rules':
         optional: true
 
-  '@r_masseater/msch@0.201.1':
-    resolution: {integrity: sha512-gPmbDNDuBU+M0ECoI0PgMTunBMfVE9prAeCD/rtJtW0qsKQzZ+wajtTcDjQmm8RXsuYj7Dy2NZd+WfjBO+1l7w==}
+  '@r_masseater/msch@0.201.3':
+    resolution: {integrity: sha512-l8g2L3KpWtT4xyZzSBSoHYSI8TKFKLv3zO54CLCqeSZvGvUKVyBIp3uuO8Qqd7smeQEjbUKWmQuslx6/k+ZuOw==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -8927,7 +8927,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@r_masseater/msch@0.201.1(9c89fd14134390e81d382aebe809ddf1)':
+  '@r_masseater/msch@0.201.3(9c89fd14134390e81d382aebe809ddf1)':
     dependencies:
       '@commitlint/config-conventional': 21.3.0
       '@effect/platform-node-shared': 4.2.2(effect@4.2.2(patch_hash=9112bdfaaefdd1a16fba31bb4ff72b89c7dec32a2b0bd44085bb3c9395ab66a1))
