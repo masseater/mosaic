@@ -3,14 +3,14 @@ use serde::Deserialize;
 
 #[derive(Deserialize)]
 #[serde(untagged, rename_all_fields = "camelCase")]
-pub(crate) enum Source {
+pub enum Source {
     Vocadb { vocadb_artist_id: u64 },
     Download { url: String, member: Option<String> },
 }
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct Target {
+pub struct Target {
     #[serde(flatten)]
     pub(crate) source: Source,
     #[serde(default)]
@@ -18,7 +18,7 @@ pub(crate) struct Target {
 }
 
 #[derive(Deserialize, Debug)]
-pub(crate) struct OgCrop {
+pub struct OgCrop {
     pub(crate) left: f64,
     pub(crate) top: f64,
     pub(crate) width: f64,
@@ -26,7 +26,7 @@ pub(crate) struct OgCrop {
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct Character {
+pub struct Character {
     pub(crate) slug: String,
     pub(crate) name: String,
     pub(crate) vocadb_artist_id: u64,
@@ -36,7 +36,7 @@ pub(crate) struct Character {
     pub(crate) variants: usize,
 }
 
-pub(crate) fn characters() -> Result<Vec<Character>> {
+pub fn characters() -> Result<Vec<Character>> {
     serde_json::from_str(include_str!("../../src/characters/characters.json"))
         .context("characters.json を読めなかった")
 }

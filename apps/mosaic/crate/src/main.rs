@@ -14,6 +14,9 @@ mod pool_entry;
 mod solve_mosaic;
 mod song;
 
+#[global_allocator]
+static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 fn main() -> Result<()> {
     cli::run()
 }

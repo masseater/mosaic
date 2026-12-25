@@ -86,7 +86,7 @@ fn measure(cache: &Path, song: u64) -> Result<Thumb> {
     })
 }
 
-pub(crate) fn build_pool(cache: &Path) -> Result<()> {
+pub fn build_pool(cache: &Path) -> Result<()> {
     fs::create_dir_all(cache.join(SMALL_DIR))?;
     let thumbs_path = cache.join(THUMBS_FILE);
     let thumbs: Thumbs = if thumbs_path.exists() {

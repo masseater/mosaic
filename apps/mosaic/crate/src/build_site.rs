@@ -160,7 +160,7 @@ fn save_tile(image: &RgbImage, path: &Path) -> Result<()> {
     Ok(fs::write(path, encode_jpeg(image, QUALITY, true)?)?)
 }
 
-fn fetch(url: &str, fallback: &str, sources: &Sources) -> Result<PathBuf> {
+fn fetch(url: &str, fallback: &str, sources: &Sources<'_>) -> Result<PathBuf> {
     let name = hex(&Sha256::digest(url.as_bytes()), CACHE_NAME_LENGTH);
     let path = sources.cache.join(format!("{name}.jpg"));
     if path.exists() {
@@ -209,7 +209,7 @@ struct Sheet {
     side: u32,
 }
 
-fn sheet(members: &[Placed], spec: &Sheet, out: &Path) -> Result<()> {
+fn sheet(members: &[Placed<'_>], spec: &Sheet, out: &Path) -> Result<()> {
     let mut canvas = RgbaImage::new(spec.size.0, spec.size.1);
     for &(cell, path) in members {
         let tile = resize_rgb(&open(path)?, spec.tile, Filter::Lanczos)?;
@@ -230,12 +230,17 @@ fn sheet(members: &[Placed], spec: &Sheet, out: &Path) -> Result<()> {
     Ok(fs::write(out, &*encoded)?)
 }
 
-fn level(tiles: &[Placed], grid: (u32, u32), out: &Path, spec: (&str, u32, u32)) -> Result<Level> {
+fn level(
+    tiles: &[Placed<'_>],
+    grid: (u32, u32),
+    out: &Path,
+    spec: (&str, u32, u32),
+) -> Result<Level> {
     let (cols, rows) = grid;
     let (prefix, width, block) = spec;
     let height = width * 9 / 16;
     let side = if block == 0 { cols.max(rows) } else { block };
-    let mut groups: BTreeMap<(u32, u32), Vec<Placed>> = BTreeMap::new();
+    let mut groups: BTreeMap<(u32, u32), Vec<Placed<'_>>> = BTreeMap::new();
     for &(cell, path) in tiles {
         let cell_at = cell as u32;
         groups
@@ -268,7 +273,12 @@ fn level(tiles: &[Placed], grid: (u32, u32), out: &Path, spec: (&str, u32, u32))
     })
 }
 
-fn og_card(tiles: &[Placed], grid: (u32, u32), character: &Character, out: &Path) -> Result<()> {
+fn og_card(
+    tiles: &[Placed<'_>],
+    grid: (u32, u32),
+    character: &Character,
+    out: &Path,
+) -> Result<()> {
     let (cols, rows) = (f64::from(grid.0), f64::from(grid.1));
     let crop = &character.og;
     let column = (crop.left * cols).round() as i64;
@@ -380,7 +390,7 @@ fn variant(
     character: &Character,
     data: &Path,
     public: &Path,
-    sources: &Sources,
+    sources: &Sources<'_>,
 ) -> Result<Variant> {
     let raw = fs::read(data)?;
     let assignment: Assignment = serde_json::from_slice(&raw)?;
@@ -399,7 +409,7 @@ fn variant(
     let out = public.join(&version);
     fs::create_dir_all(out.join(CHUNK_DIR))?;
     let cells: Vec<usize> = assignment.tiles.iter().map(|tile| tile.0).collect();
-    let placed: Vec<Placed> = cells
+    let placed: Vec<Placed<'_>> = cells
         .iter()
         .copied()
         .zip(paths.iter().map(PathBuf::as_path))
@@ -463,7 +473,7 @@ fn variant(
     })
 }
 
-pub(crate) fn site(
+pub fn site(
     character: &Character,
     data: &Path,
     cache: &Path,
@@ -565,7 +575,7 @@ mod tests {
             &blue,
         )
         .unwrap();
-        let tiles: Vec<Placed> = vec![(0, &red), (4, &blue)];
+        let tiles: Vec<Placed<'_>> = vec![(0, &red), (4, &blue)];
         let built = level(&tiles, (3, 2), &dir, ("xs", 16, 0)).unwrap();
         assert_eq!((built.tw, built.th, built.block), (16, 9, 3));
         assert_eq!(built.blocks, [(0, 0, "xs0_0.webp".to_owned())]);

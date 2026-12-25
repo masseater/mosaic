@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize)]
-pub(crate) struct Tile(
+pub struct Tile(
     pub(crate) usize,
     pub(crate) String,
     pub(crate) String,
@@ -13,7 +13,7 @@ pub(crate) struct Tile(
 
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct Assignment {
+pub struct Assignment {
     pub(crate) character: String,
     pub(crate) credit: String,
     pub(crate) cols: u32,
@@ -25,6 +25,6 @@ pub(crate) struct Assignment {
     pub(crate) fallbacks: Vec<String>,
 }
 
-pub(crate) fn variant_path(data: &Path, variant: usize) -> PathBuf {
+pub fn variant_path(data: &Path, variant: usize) -> PathBuf {
     data.join(format!("{variant}.json"))
 }
