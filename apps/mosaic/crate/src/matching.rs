@@ -4,7 +4,7 @@ use std::collections::BinaryHeap;
 use anyhow::{Result, bail};
 
 #[derive(Clone, Copy)]
-pub(crate) struct Edge {
+pub struct Edge {
     pub(crate) column: usize,
     pub(crate) cost: f64,
 }
@@ -131,7 +131,7 @@ impl Search {
     }
 }
 
-pub(crate) fn min_weight_full_matching(graph: &[Vec<Edge>], columns: usize) -> Result<Vec<usize>> {
+pub fn min_weight_full_matching(graph: &[Vec<Edge>], columns: usize) -> Result<Vec<usize>> {
     let mut search = Search::new(graph.len(), columns);
     for start in 0..graph.len() {
         search.augment(start, graph)?;

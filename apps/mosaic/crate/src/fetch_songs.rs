@@ -139,7 +139,7 @@ fn fresh(artist: u64, known: &Known) -> Known {
     })
 }
 
-pub(crate) fn fetch_songs(artist: u64, cache: &Path, limit: Option<usize>) -> Result<()> {
+pub fn fetch_songs(artist: u64, cache: &Path, limit: Option<usize>) -> Result<()> {
     let path = cache.join(SONGS);
     let (before, merged) = if let Some(limit) = limit {
         (0, top_rated(artist, limit)?)

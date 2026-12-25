@@ -42,7 +42,7 @@ export default mergeConfig(
         characters: { command: "node bin/characters.ts", cache: false },
         tool: { command: "cargo build --release --locked -p mosaic", cache: false },
         character: { command: "node bin/character.ts", cache: false },
-        "cargo-test": { command: "cargo test -p mosaic", cache },
+        "cargo-test": { command: "cargo nextest run -p mosaic --no-tests=pass", cache },
         live: { command: "node bin/live.ts", cache: false },
         "deploy:production": { command: [], dependsOn: ["live"] },
         "deploy:character": {

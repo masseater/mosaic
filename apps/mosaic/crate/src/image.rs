@@ -2,12 +2,12 @@ use anyhow::{Context, Result, ensure};
 use fast_image_resize as fr;
 use image::{GrayImage, RgbImage};
 
-pub(crate) const BLOCKS_X: u32 = 4;
-pub(crate) const BLOCKS_Y: u32 = 3;
-pub(crate) const BLOCKS: usize = (BLOCKS_X * BLOCKS_Y) as usize;
-pub(crate) const CHANNELS: usize = 3;
-pub(crate) const FEATURES: usize = BLOCKS * CHANNELS;
-pub(crate) const TILE_ASPECT: (u32, u32) = (16, 9);
+pub const BLOCKS_X: u32 = 4;
+pub const BLOCKS_Y: u32 = 3;
+pub const BLOCKS: usize = (BLOCKS_X * BLOCKS_Y) as usize;
+pub const CHANNELS: usize = 3;
+pub const FEATURES: usize = BLOCKS * CHANNELS;
+pub const TILE_ASPECT: (u32, u32) = (16, 9);
 
 const TO_LMS: [[f64; 3]; 3] = [
     [0.412_221_470_8, 0.536_332_536_3, 0.051_445_992_9],
@@ -21,7 +21,7 @@ const TO_LAB: [[f64; 3]; 3] = [
 ];
 
 #[derive(Clone, Copy)]
-pub(crate) enum Filter {
+pub enum Filter {
     Box,
     Lanczos,
 }
@@ -30,7 +30,7 @@ fn dot(matrix: &[[f64; 3]; 3], vector: [f64; 3]) -> [f64; 3] {
     matrix.map(|row| row[0] * vector[0] + row[1] * vector[1] + row[2] * vector[2])
 }
 
-pub(crate) fn oklab(rgb: [u8; 3]) -> [f64; 3] {
+pub fn oklab(rgb: [u8; 3]) -> [f64; 3] {
     let linear = rgb.map(|value| {
         let c = f64::from(value) / 255.0;
         if c <= 0.04045 {
@@ -64,7 +64,7 @@ fn resize_raw(
     Ok(target.into_vec())
 }
 
-pub(crate) fn resize_rgb(image: &RgbImage, to: (u32, u32), filter: Filter) -> Result<RgbImage> {
+pub fn resize_rgb(image: &RgbImage, to: (u32, u32), filter: Filter) -> Result<RgbImage> {
     let data = resize_raw(
         image.as_raw(),
         image.dimensions(),
@@ -75,7 +75,7 @@ pub(crate) fn resize_rgb(image: &RgbImage, to: (u32, u32), filter: Filter) -> Re
     RgbImage::from_raw(to.0, to.1, data).context("縮小した画像の大きさが合わない")
 }
 
-pub(crate) fn resize_gray(image: &GrayImage, to: (u32, u32), filter: Filter) -> Result<GrayImage> {
+pub fn resize_gray(image: &GrayImage, to: (u32, u32), filter: Filter) -> Result<GrayImage> {
     let data = resize_raw(
         image.as_raw(),
         image.dimensions(),
@@ -86,7 +86,7 @@ pub(crate) fn resize_gray(image: &GrayImage, to: (u32, u32), filter: Filter) -> 
     GrayImage::from_raw(to.0, to.1, data).context("縮小した画像の大きさが合わない")
 }
 
-pub(crate) fn crop_to_tile(image: &RgbImage) -> RgbImage {
+pub fn crop_to_tile(image: &RgbImage) -> RgbImage {
     let (width, height) = image.dimensions();
     let (aspect_width, aspect_height) = TILE_ASPECT;
     if width * aspect_height > height * aspect_width {
@@ -98,7 +98,7 @@ pub(crate) fn crop_to_tile(image: &RgbImage) -> RgbImage {
     }
 }
 
-pub(crate) fn features(image: &RgbImage) -> Result<[f32; FEATURES]> {
+pub fn features(image: &RgbImage) -> Result<[f32; FEATURES]> {
     let blocks = resize_rgb(image, (BLOCKS_X, BLOCKS_Y), Filter::Box)?;
     let mut found = [0.0; FEATURES];
     for (block, pixel) in blocks.pixels().enumerate() {
@@ -114,7 +114,7 @@ fn luma(rgb: [u8; 3]) -> u8 {
     ((red * 19595 + green * 38470 + blue * 7471 + 0x8000) >> 16) as u8
 }
 
-pub(crate) fn dhash(image: &RgbImage) -> Result<[u8; 8]> {
+pub fn dhash(image: &RgbImage) -> Result<[u8; 8]> {
     let gray = GrayImage::from_fn(image.width(), image.height(), |x, y| {
         image::Luma([luma(image.get_pixel(x, y).0)])
     });
@@ -130,11 +130,11 @@ pub(crate) fn dhash(image: &RgbImage) -> Result<[u8; 8]> {
     Ok(hash)
 }
 
-pub(crate) fn decode_rgb(raw: &[u8]) -> Result<RgbImage> {
+pub fn decode_rgb(raw: &[u8]) -> Result<RgbImage> {
     Ok(image::load_from_memory(raw)?.to_rgb8())
 }
 
-pub(crate) fn encode_jpeg(image: &RgbImage, quality: u8, progressive: bool) -> Result<Vec<u8>> {
+pub fn encode_jpeg(image: &RgbImage, quality: u8, progressive: bool) -> Result<Vec<u8>> {
     let mut encoded = Vec::new();
     let mut encoder = jpeg_encoder::Encoder::new(&mut encoded, quality);
     encoder.set_sampling_factor(jpeg_encoder::SamplingFactor::R_4_2_0);

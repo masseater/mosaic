@@ -6,16 +6,16 @@ use serde::{Deserialize, Serialize};
 
 use crate::image::FEATURES;
 
-pub(crate) const SMALL_DIR: &str = "small";
-pub(crate) const POOL_FILE: &str = "pool.json";
-pub(crate) const FEATURES_FILE: &str = "features.json";
-pub(crate) const DOWNLOADS: usize = 16;
+pub const SMALL_DIR: &str = "small";
+pub const POOL_FILE: &str = "pool.json";
+pub const FEATURES_FILE: &str = "features.json";
+pub const DOWNLOADS: usize = 16;
 
-pub(crate) type Features = [f32; FEATURES];
+pub type Features = [f32; FEATURES];
 
 #[derive(Serialize, Deserialize, Clone)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct Entry {
+pub struct Entry {
     pub(crate) song: u64,
     pub(crate) name: String,
     pub(crate) artist: String,
@@ -25,11 +25,11 @@ pub(crate) struct Entry {
     pub(crate) thumbs: Vec<String>,
 }
 
-pub(crate) fn small_path(cache: &Path, song: u64) -> std::path::PathBuf {
+pub fn small_path(cache: &Path, song: u64) -> std::path::PathBuf {
     cache.join(SMALL_DIR).join(format!("{song}.jpg"))
 }
 
-pub(crate) fn load_pool(cache: &Path) -> Result<(Vec<Entry>, Vec<Features>)> {
+pub fn load_pool(cache: &Path) -> Result<(Vec<Entry>, Vec<Features>)> {
     let entries = serde_json::from_slice(&fs::read(cache.join(POOL_FILE))?)?;
     let listed: Vec<Vec<f32>> = serde_json::from_slice(&fs::read(cache.join(FEATURES_FILE))?)?;
     let pool = listed
