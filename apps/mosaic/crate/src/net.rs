@@ -7,8 +7,8 @@ use ureq::tls::{RootCerts, TlsConfig};
 const USER_AGENT: &str = "thumb-mosaic (+https://github.com/masseater/mosaic)";
 const BODY_LIMIT: u64 = 1 << 30;
 const GONE: [u16; 3] = [403, 404, 410];
-pub(crate) const TRIES: u32 = 6;
-pub(crate) const TIMEOUT: Duration = Duration::from_secs(120);
+pub const TRIES: u32 = 6;
+pub const TIMEOUT: Duration = Duration::from_secs(120);
 
 fn fetch(url: &str, timeout: Duration) -> Result<Vec<u8>, ureq::Error> {
     let agent: ureq::Agent = ureq::Agent::config_builder()
@@ -30,7 +30,7 @@ fn fetch(url: &str, timeout: Duration) -> Result<Vec<u8>, ureq::Error> {
     Ok(body)
 }
 
-pub(crate) fn get_with(url: &str, tries: u32, timeout: Duration) -> Option<Vec<u8>> {
+pub fn get_with(url: &str, tries: u32, timeout: Duration) -> Option<Vec<u8>> {
     for attempt in 0..tries {
         match fetch(url, timeout) {
             Ok(body) => return Some(body),
@@ -44,6 +44,6 @@ pub(crate) fn get_with(url: &str, tries: u32, timeout: Duration) -> Option<Vec<u
     None
 }
 
-pub(crate) fn get(url: &str) -> Option<Vec<u8>> {
+pub fn get(url: &str) -> Option<Vec<u8>> {
     get_with(url, TRIES, TIMEOUT)
 }

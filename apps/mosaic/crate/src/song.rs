@@ -4,18 +4,17 @@ use std::path::Path;
 use anyhow::{Result, bail};
 use serde::Deserialize;
 
-pub(crate) const PROGRESS: &str = "progress.json";
+pub const PROGRESS: &str = "progress.json";
 
-pub(crate) const SONGS: &str = "songs.json";
+pub const SONGS: &str = "songs.json";
 
-pub(crate) const YOUTUBE: &str = "Youtube";
-pub(crate) const NICONICO: &str = "NicoNicoDouga";
-pub(crate) const YOUTUBE_SIZES: [&str; 4] =
-    ["maxresdefault", "sddefault", "hqdefault", "mqdefault"];
+pub const YOUTUBE: &str = "Youtube";
+pub const NICONICO: &str = "NicoNicoDouga";
+pub const YOUTUBE_SIZES: [&str; 4] = ["maxresdefault", "sddefault", "hqdefault", "mqdefault"];
 
 #[derive(Deserialize, Clone)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct Pv {
+pub struct Pv {
     pub(crate) service: String,
     #[serde(rename = "pvType")]
     pub(crate) kind: String,
@@ -29,7 +28,7 @@ pub(crate) struct Pv {
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub(crate) struct Song {
+pub struct Song {
     pub(crate) id: u64,
     pub(crate) name: String,
     pub(crate) artist_string: Option<String>,
@@ -39,7 +38,7 @@ pub(crate) struct Song {
     pub(crate) pvs: Vec<Pv>,
 }
 
-pub(crate) fn load_songs(cache: &Path) -> Result<Vec<Song>> {
+pub fn load_songs(cache: &Path) -> Result<Vec<Song>> {
     let progress = cache.join(PROGRESS);
     if progress.exists() {
         bail!("VocaDB の一覧を取り終えていない: {}", progress.display());
@@ -59,14 +58,14 @@ fn secure(url: &str) -> String {
     url.replace("http://", "https://")
 }
 
-pub(crate) fn youtube_thumbnails(video: &str, sizes: &[&str]) -> Vec<String> {
+pub fn youtube_thumbnails(video: &str, sizes: &[&str]) -> Vec<String> {
     sizes
         .iter()
         .map(|size| format!("https://i.ytimg.com/vi/{video}/{size}.jpg"))
         .collect()
 }
 
-pub(crate) fn thumbnail_candidates<'song>(
+pub fn thumbnail_candidates<'song>(
     song: &'song Song,
     sizes: &[&str],
 ) -> Option<(&'song Pv, Vec<String>)> {
@@ -78,7 +77,7 @@ pub(crate) fn thumbnail_candidates<'song>(
     Some((niconico, vec![secure(thumbnail)]))
 }
 
-pub(crate) fn secure_url(pv: &Pv) -> String {
+pub fn secure_url(pv: &Pv) -> String {
     secure(&pv.url)
 }
 

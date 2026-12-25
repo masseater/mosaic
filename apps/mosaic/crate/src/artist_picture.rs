@@ -23,7 +23,7 @@ fn original_in(artist: &[u8]) -> Result<String> {
     Ok(main_picture.url_original)
 }
 
-pub(crate) fn original_picture(artist: u64) -> Result<String> {
+pub fn original_picture(artist: u64) -> Result<String> {
     let url = format!("{API}/{artist}?fields=MainPicture");
     let raw = get(&url).with_context(|| format!("VocaDB の歌手を取れなかった: {url}"))?;
     original_in(&raw)

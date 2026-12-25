@@ -36,9 +36,9 @@ const MAX_COLS: u32 = 400;
 const OVERSAMPLE: u32 = 4;
 const TARGET_FILE: &str = "target.png";
 
-pub(crate) type Weights = [f32; BLOCKS];
+pub type Weights = [f32; BLOCKS];
 
-pub(crate) struct Grid {
+pub struct Grid {
     pub(crate) cols: u32,
     pub(crate) rows: u32,
     pub(crate) cells: Vec<usize>,
@@ -124,7 +124,7 @@ fn side_by_side(parts: &[RgbaImage]) -> Result<RgbaImage> {
     Ok(joined)
 }
 
-pub(crate) fn load_target(character: &Character, cache: &Path) -> Result<RgbaImage> {
+pub fn load_target(character: &Character, cache: &Path) -> Result<RgbaImage> {
     let path = cache.join(TARGET_FILE);
     if !path.exists() {
         let parts = character
@@ -177,7 +177,7 @@ fn covered(alpha: &GrayImage, cols: u32, rows: u32) -> Result<Vec<usize>> {
         .collect())
 }
 
-pub(crate) fn fit_cols(source: &RgbaImage, pool: usize) -> Result<u32> {
+pub fn fit_cols(source: &RgbaImage, pool: usize) -> Result<u32> {
     let alpha = alpha_of(source);
     let target = MAX_CELLS.min((pool as f64 * FILL) as usize);
     let (mut low, mut high) = (MIN_COLS, MAX_COLS);
@@ -192,7 +192,7 @@ pub(crate) fn fit_cols(source: &RgbaImage, pool: usize) -> Result<u32> {
     Ok(low)
 }
 
-pub(crate) fn target_cells(source: &RgbaImage, cols: u32) -> Result<Grid> {
+pub fn target_cells(source: &RgbaImage, cols: u32) -> Result<Grid> {
     let alpha = alpha_of(source);
     let rows = grid_rows(source, cols);
     ensure!(rows > 0, "元画像が横に長すぎて 1 行も取れない");
@@ -298,7 +298,7 @@ fn edges_of(
     edges
 }
 
-pub(crate) fn assign(
+pub fn assign(
     cells: &[Features],
     weights: &[Weights],
     pool: &[Features],
@@ -431,7 +431,7 @@ fn write(
     Ok(())
 }
 
-pub(crate) fn solve(character: &Character, cache: &Path, data: &Path) -> Result<()> {
+pub fn solve(character: &Character, cache: &Path, data: &Path) -> Result<()> {
     let (entries, pool) = load_pool(cache)?;
     let source = load_target(character, cache)?;
     let target = target_cells(&source, fit_cols(&source, pool.len())?)?;
