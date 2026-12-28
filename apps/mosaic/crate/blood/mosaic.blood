@@ -1,0 +1,123 @@
+namespace mosaic
+
+priv const NEAREST: u64 = 300
+priv const KEPT: u64 = 900
+priv const ROWS_AT_ONCE: u64 = 16
+priv const CHANCE_PENALTY: f64 = 10.0
+priv const FLOOR: f64 = 0.000001
+
+priv const ASSIGNED: u8 = 1
+priv const IMPOSSIBLE: u8 = 2
+
+priv fn chances(cells: Cells, pool: Pool, row: u64, columns: [u32]) -> Vec<Edge> {
+    let found: Vec<Edge> = []
+    for index in 0..columns.len() {
+        let column = columns[index]
+        if !holds(found, column) {
+            let cost = exact_distance(cells.feature(row), cells.weight(row), pool.tile(column))
+            found.push(Edge { cost, column })
+        }
+    }
+    found
+}
+
+priv fn offer(mut row: Row, penalty: [f64], pool: Pool, beyond: f64) -> bool {
+    let nearest = std.num.min(NEAREST, pool.count - 1)
+    row.edges.clear()
+    for edge in row.near {
+        row.edges.push(Edge { cost: edge.cost + penalty[edge.column.to_u64()], column: edge.column })
+    }
+    let last = std.f64.NEG_INFINITY
+    if nearest > 0 {
+        last = cheapest_first(mut row.edges.items.slice_mut(0, row.edges.len()), nearest)
+        if last > beyond { return false }
+    }
+    row.edges.truncate(nearest)
+    for edge in mut row.edges { edge.cost = std.f64.max(edge.cost, 0.0) + FLOOR }
+    for edge in row.chance {
+        let cost = edge.cost + penalty[edge.column.to_u64()]
+        if cost > last || (cost == last && !holds(row.edges[0..nearest], edge.column)) {
+            row.edges.push(Edge { cost: std.f64.max(cost, 0.0) + FLOOR + CHANCE_PENALTY, column: edge.column })
+        }
+    }
+    row.edges.sort_by { left, right => order(left.cost, right.cost) }
+    true
+}
+
+priv fn order(left: f64, right: f64) -> std.Ordering {
+    if left < right { .Less } else if left > right { .Greater } else { .Equal }
+}
+
+priv fn holds(edges: [Edge], column: u32) -> bool {
+    for edge in edges {
+        if edge.column == column { return true }
+    }
+    false
+}
+
+priv fn median(move values: Vec<f64>) -> f64 {
+    if values.is_empty() { return 0.0 }
+    values.sort_by { left, right => order(left, right) }
+    let middle = values.len() / 2
+    if values.len() % 2 == 1 { values[middle] } else { (values[middle - 1] + values[middle]) / 2.0 }
+}
+
+priv fn narrowed(penalty: [f64], groups: u64) -> Vec<f32> {
+    let out: Vec<f32> = Vec.filled(groups, 0.0f32)
+    for index in 0..penalty.len() { out[index] = penalty[index].to_f32() }
+    out
+}
+
+priv fn assign_all(cells: Cells, pool: Pool, chances_of: [u32], mut chosen: [u32]) -> u8 needs { std.tasks.Tasks } {
+    let lanes = pool.groups.len() / FEATURES
+    let chance_count = chances_of.len() / cells.count
+    let rows: Vec<Row> = Vec.with_capacity(cells.count)
+    for _ in 0..cells.count { rows.push(Row { near: [], beyond: 0.0, chance: [], edges: [] }) }
+    let uses: Vec<f64> = Vec.filled(pool.count, 0.0)
+    let penalty: Vec<f64> = Vec.filled(pool.count, 0.0)
+    let reuse = 0.0f64
+    let kept = std.num.max(KEPT, NEAREST)
+    let variants = chosen.len() / cells.count
+    let none = narrowed(penalty, lanes)
+    std.tasks.par_for_chunks_mut(mut rows.items.slice_mut(0, cells.count), ROWS_AT_ONCE) { chunk, mut part =>
+        let first = chunk * ROWS_AT_ONCE
+        scan(mut part, first, cells, pool, none, kept)
+        for index in 0..part.len() {
+            let row = first + index
+            part[index].chance = chances(cells, pool, row, chances_of[row * chance_count..(row + 1) * chance_count])
+        }
+    }
+    for variant in 0..variants {
+        for column in 0..pool.count { penalty[column] = reuse * uses[column] }
+        let coarse = narrowed(penalty, lanes)
+        std.tasks.par_for_chunks_mut(mut rows.items.slice_mut(0, cells.count), ROWS_AT_ONCE) { chunk, mut part =>
+            for index in 0..part.len() {
+                let beyond = part[index].beyond
+                if !offer(mut part[index], penalty, pool, beyond) {
+                    scan(mut part[index..index + 1], chunk * ROWS_AT_ONCE + index, cells, pool, coarse, kept)
+                    let _ = offer(mut part[index], penalty, pool, std.f64.INFINITY)
+                }
+            }
+        }
+        let .Some(columns) = cheapest_assignment(rows, pool.count) else { return IMPOSSIBLE }
+        for row in 0..cells.count {
+            chosen[variant * cells.count + row] = columns[row]
+            uses[columns[row].to_u64()] += 1.0
+        }
+        if variant == 0 {
+            let apart: Vec<f64> = []
+            for row in 0..cells.count {
+                apart.push(exact_distance(cells.feature(row), cells.weight(row), pool.tile(columns[row])))
+            }
+            reuse = median(move apart)
+        }
+    }
+    ASSIGNED
+}
+
+@export("mosaic_assign")
+pub fn assign(features: [f32], weights: [f32], pool: [f32], chances: [u32], mut chosen: [u32]) -> u8 {
+    let cells = Cells { features, weights, count: features.len() / FEATURES }
+    let thumbnails = Pool.new(pool)
+    provide { std.tasks.PoolTasks } { assign_all(cells, thumbnails, chances, mut chosen) }
+}

@@ -8,11 +8,12 @@ use anyhow::{Context, Result};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 
+use crate::cache_file;
 use crate::image::{Filter, crop_to_tile, decode_rgb, dhash, encode_jpeg, features, resize_rgb};
 use crate::net::get_with;
 use crate::song::{Song, YOUTUBE, YOUTUBE_SIZES, load_songs, secure_url, thumbnail_candidates};
 
-use crate::pool_entry::{DOWNLOADS, Entry, FEATURES_FILE, POOL_FILE, SMALL_DIR, small_path};
+use crate::pool_entry::{DOWNLOADS, Entry, FEATURES_FILE, POOL_FILE, small_path};
 
 const SMALL: (u32, u32) = (160, 90);
 const SMALL_QUALITY: u8 = 90;
@@ -65,7 +66,7 @@ fn download(song: &Song, cache: &Path, missing: &Mutex<BTreeSet<u64>>) -> Result
             return Ok(None);
         }
         let small = resize_rgb(&crop_to_tile(&image), SMALL, Filter::Lanczos)?;
-        fs::write(&path, encode_jpeg(&small, SMALL_QUALITY, false)?)?;
+        cache_file::write(&path, &encode_jpeg(&small, SMALL_QUALITY, false)?)?;
     }
     Ok(Some(Entry {
         song: song.id,
@@ -87,7 +88,6 @@ fn measure(cache: &Path, song: u64) -> Result<Thumb> {
 }
 
 pub fn build_pool(cache: &Path) -> Result<()> {
-    fs::create_dir_all(cache.join(SMALL_DIR))?;
     let thumbs_path = cache.join(THUMBS_FILE);
     let thumbs: Thumbs = if thumbs_path.exists() {
         serde_json::from_slice(&fs::read(&thumbs_path)?)?
@@ -131,14 +131,16 @@ pub fn build_pool(cache: &Path) -> Result<()> {
     let missing = missing
         .into_inner()
         .map_err(|_| anyhow::anyhow!("取れなかった曲の一覧を読めなかった"))?;
-    fs::write(cache.join(FEATURES_FILE), serde_json::to_vec(&pool)?)?;
-    fs::write(cache.join(POOL_FILE), serde_json::to_vec(&kept)?)?;
+    cache_file::write(&cache.join(FEATURES_FILE), &serde_json::to_vec(&pool)?)?;
+    cache_file::write(&cache.join(POOL_FILE), &serde_json::to_vec(&kept)?)?;
     eprintln!(
         "pool songs={} downloaded={} unique={}",
         songs.len(),
         entries.len(),
         kept.len()
     );
-    fs::write(thumbs_path, serde_json::to_vec(&Thumbs { known, missing })?)?;
-    Ok(())
+    cache_file::write(
+        &thumbs_path,
+        &serde_json::to_vec(&Thumbs { known, missing })?,
+    )
 }

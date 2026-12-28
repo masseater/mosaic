@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::fs;
 use std::io::{Cursor, Read};
 use std::path::Path;
@@ -5,27 +6,22 @@ use std::time::Instant;
 
 use anyhow::{Context, Result, bail, ensure};
 use image::{GrayImage, RgbImage, RgbaImage};
-use rayon::prelude::*;
 
 use crate::artist_picture::original_picture;
+use crate::blood;
 use crate::character::{Character, Source, Target};
 use crate::image::{
     BLOCKS, BLOCKS_X, BLOCKS_Y, CHANNELS, FEATURES, Filter, TILE_ASPECT, oklab, resize_gray,
     resize_rgb,
 };
-use crate::matching::{Edge, min_weight_full_matching};
 use crate::net::get;
 use crate::pool_entry::{Entry, Features, load_pool};
 use crate::song::{NICONICO, YOUTUBE};
 
 use crate::assignment::{Assignment, Tile, variant_path};
 
-const NEAREST: usize = 300;
-const RANDOM_EDGES: usize = 24;
-const RANDOM_PENALTY: f64 = 10.0;
-const FLOOR: f64 = 1e-6;
+const CHANCES: usize = 24;
 const COVERAGE: f64 = 0.05;
-const REUSE_PENALTY: f64 = 1.0;
 const ERROR_SCALE: f64 = 10000.0;
 const DELTA_DIGITS: f64 = 10000.0;
 const PART_GAP: f64 = 0.02;
@@ -252,78 +248,41 @@ fn block_distances(cell: &Features, tile: &Features) -> [f64; BLOCKS] {
     })
 }
 
-fn weighted_distance(cell: &Features, weights: &Weights, tile: &Features) -> f64 {
-    block_distances(cell, tile)
-        .iter()
-        .zip(weights)
-        .map(|(distance, weight)| distance * f64::from(*weight))
-        .sum()
-}
-
-fn edges_of(
-    row: usize,
-    cell: &Features,
-    weights: &Weights,
-    pool: &[Features],
-    penalty: &[f64],
-) -> Vec<Edge> {
-    let costs: Vec<f64> = pool
-        .iter()
-        .zip(penalty)
-        .map(|(tile, extra)| weighted_distance(cell, weights, tile) + extra)
-        .collect();
-    let nearest = NEAREST.min(pool.len() - 1);
-    let mut order: Vec<usize> = (0..pool.len()).collect();
-    if nearest < order.len() {
-        order.select_nth_unstable_by(nearest, |left, right| {
-            costs[*left].total_cmp(&costs[*right])
-        });
-    }
-    let mut rng = fastrand::Rng::with_seed(row as u64);
-    let near = order[..nearest].iter().map(|&column| (column, 0.0));
-    let random = (0..RANDOM_EDGES).map(|_| (rng.usize(0..pool.len()), RANDOM_PENALTY));
-    let mut edges: Vec<Edge> = near
-        .chain(random)
-        .map(|(column, extra)| Edge {
-            column,
-            cost: costs[column].max(0.0) + FLOOR + extra,
+fn chances(cells: usize, pool: usize) -> Vec<u32> {
+    (0..cells)
+        .flat_map(|cell| {
+            let mut rng = fastrand::Rng::with_seed(cell as u64);
+            std::array::from_fn::<_, CHANCES, _>(|_| rng.usize(0..pool) as u32)
         })
-        .collect();
-    edges.sort_by(|left, right| {
-        left.column
-            .cmp(&right.column)
-            .then(left.cost.total_cmp(&right.cost))
-    });
-    edges.dedup_by_key(|edge| edge.column);
-    edges
+        .collect()
 }
 
 pub fn assign(
     cells: &[Features],
     weights: &[Weights],
     pool: &[Features],
-    penalty: &[f64],
-) -> Result<Vec<usize>> {
+    variants: usize,
+) -> Result<Vec<Vec<usize>>> {
     ensure!(
         pool.len() >= cells.len() && !pool.is_empty(),
         "サムネイルが足りない: マス {} に対して {} 枚",
         cells.len(),
         pool.len()
     );
-    let graph: Vec<Vec<Edge>> = cells
-        .par_iter()
-        .zip(weights)
-        .enumerate()
-        .map(|(row, (cell, weights))| edges_of(row, cell, weights, pool, penalty))
-        .collect();
-    let chosen = min_weight_full_matching(&graph, pool.len())?;
-    let mut unique = chosen.clone();
-    unique.sort_unstable();
-    unique.dedup();
-    ensure!(
-        unique.len() == cells.len(),
-        "同じサムネイルが 2 マス以上に割り当てられた"
-    );
+    let chosen = blood::assign(
+        cells,
+        weights,
+        pool,
+        &chances(cells.len(), pool.len()),
+        variants,
+    )?;
+    for variant in &chosen {
+        let unique: HashSet<&usize> = variant.iter().collect();
+        ensure!(
+            unique.len() == cells.len(),
+            "同じサムネイルが 2 マス以上に割り当てられた"
+        );
+    }
     Ok(chosen)
 }
 
@@ -332,16 +291,6 @@ fn service_label(service: &str) -> Result<&'static str> {
         YOUTUBE => Ok("YouTube"),
         NICONICO => Ok("ニコニコ"),
         other => bail!("知らない動画サービス: {other}"),
-    }
-}
-
-fn median(mut values: Vec<f64>) -> f64 {
-    values.sort_by(f64::total_cmp);
-    let middle = values.len() / 2;
-    match (values.len() % 2, values.get(middle)) {
-        (_, None) => 0.0,
-        (1, Some(value)) => *value,
-        (_, Some(value)) => f64::midpoint(values[middle - 1], *value),
     }
 }
 
@@ -435,42 +384,23 @@ pub fn solve(character: &Character, cache: &Path, data: &Path) -> Result<()> {
     let (entries, pool) = load_pool(cache)?;
     let source = load_target(character, cache)?;
     let target = target_cells(&source, fit_cols(&source, pool.len())?)?;
-    let mut uses = vec![0.0; pool.len()];
-    let mut reuse = 0.0;
     fs::create_dir_all(data)?;
-    for variant in 0..character.variants {
-        let started = Instant::now();
-        let penalty: Vec<f64> = uses.iter().map(|used| reuse * used).collect();
-        let chosen = assign(&target.features, &target.weights, &pool, &penalty)?;
-        for &tile in &chosen {
-            uses[tile] += 1.0;
-        }
-        if variant == 0 {
-            reuse = REUSE_PENALTY
-                * median(
-                    target
-                        .features
-                        .iter()
-                        .zip(&target.weights)
-                        .zip(&chosen)
-                        .map(|((cell, weights), &tile)| {
-                            weighted_distance(cell, weights, &pool[tile])
-                        })
-                        .collect(),
-                );
-        }
+    let started = Instant::now();
+    let chosen = assign(&target.features, &target.weights, &pool, character.variants)?;
+    eprintln!(
+        "solve variants={} seconds={:.1}",
+        character.variants,
+        started.elapsed().as_secs_f64()
+    );
+    for (variant, chosen) in chosen.iter().enumerate() {
         write(
             character,
             &entries,
             &target,
             &pool,
-            &chosen,
+            chosen,
             &variant_path(data, variant),
         )?;
-        eprintln!(
-            "solve variant={variant} seconds={:.1}",
-            started.elapsed().as_secs_f64()
-        );
     }
     Ok(())
 }
@@ -482,6 +412,7 @@ mod tests {
     const TILES: usize = 7;
     const CELLS: usize = 6;
     const STEP: f32 = 0.1;
+    const TOWARDS_NEXT: f32 = 0.45;
 
     fn gray(level: usize) -> Features {
         [level as f32 * STEP; FEATURES]
@@ -492,18 +423,17 @@ mod tests {
         let pool: Vec<Features> = (0..TILES).map(gray).collect();
         let cells: Vec<Features> = (0..CELLS).map(gray).collect();
         let weights = vec![[1.0; BLOCKS]; CELLS];
-        let chosen = assign(&cells, &weights, &pool, &[0.0; TILES]).unwrap();
-        assert_eq!(chosen, (0..CELLS).collect::<Vec<_>>());
+        let chosen = assign(&cells, &weights, &pool, 1).unwrap();
+        assert_eq!(chosen, [(0..CELLS).collect::<Vec<_>>()]);
     }
 
     #[test]
-    fn a_penalty_moves_a_cell_to_the_next_closest_tile() {
+    fn each_variant_moves_a_cell_away_from_the_tiles_the_earlier_ones_used() {
         let pool: Vec<Features> = (0..TILES).map(gray).collect();
-        let cells = vec![gray(0)];
-        let weights = vec![[1.0; BLOCKS]; 1];
-        let mut penalty = [0.0; TILES];
-        penalty[0] = 100.0;
-        assert_eq!(assign(&cells, &weights, &pool, &penalty).unwrap(), [1]);
+        let cells = [0, 3].map(|level| gray(level).map(|value| value + STEP * TOWARDS_NEXT));
+        let weights = vec![[1.0; BLOCKS]; 2];
+        let chosen = assign(&cells, &weights, &pool, 2).unwrap();
+        assert_eq!(chosen, [[0, 3], [1, 4]]);
     }
 
     #[test]
@@ -511,7 +441,7 @@ mod tests {
         let pool = vec![gray(0)];
         let cells = vec![gray(0), gray(1)];
         let weights = vec![[1.0; BLOCKS]; 2];
-        assert!(assign(&cells, &weights, &pool, &[0.0]).is_err());
+        assert!(assign(&cells, &weights, &pool, 1).is_err());
     }
 
     #[test]

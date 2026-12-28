@@ -13,6 +13,7 @@ const cache = {
       pattern: "apps/mosaic/src/characters/characters.json",
       base: "workspace" as const,
     },
+    { pattern: "apps/mosaic/crate/blood/**", base: "workspace" as const },
   ],
   output: [],
 };
@@ -42,7 +43,10 @@ export default mergeConfig(
         characters: { command: "node bin/characters.ts", cache: false },
         tool: { command: "cargo build --release --locked -p mosaic", cache: false },
         character: { command: "node bin/character.ts", cache: false },
-        "cargo-test": { command: "cargo nextest run -p mosaic --no-tests=pass", cache },
+        "cargo-test": {
+          command: "(cd crate/blood && blood test) && cargo nextest run -p mosaic --no-tests=pass",
+          cache,
+        },
         live: { command: "node bin/live.ts", cache: false },
         "deploy:production": { command: [], dependsOn: ["live"] },
         "deploy:character": {

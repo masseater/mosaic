@@ -1,0 +1,168 @@
+namespace mosaic
+
+priv const FREE: u32 = 0xFFFF_FFFF
+priv const BIDS: u64 = 40
+
+@derive(Copy)
+priv struct Reached {
+    distance: f64
+    column: u32
+}
+
+impl std.Eq for Reached {
+    fn eq(left: Reached, right: Reached) -> bool {
+        left.distance == right.distance && left.column == right.column
+    }
+}
+
+impl std.Ord for Reached {
+    fn cmp(left: Reached, right: Reached) -> std.Ordering {
+        if left.distance < right.distance {
+            .Greater
+        } else if left.distance > right.distance {
+            .Less
+        } else {
+            right.column.cmp(left.column)
+        }
+    }
+
+    fn unordered(_value: Reached) -> bool { false }
+}
+
+priv struct Search {
+    row_price: Vec<f64>
+    column_price: Vec<f64>
+    row_of: Vec<u32>
+    column_of: Vec<u32>
+    distance: Vec<f64>
+    parent: Vec<u32>
+    settled: Vec<bool>
+    touched: Vec<u32>
+    heap: std.BinaryHeap<Reached>
+    best: f64
+    sink: u32
+}
+
+priv fn bid(mut search: Search, row: u32, edges: [Edge]) -> u32 {
+    let first = std.f64.INFINITY
+    let second = std.f64.INFINITY
+    let column = FREE
+    for edge in edges {
+        if edge.cost >= second { break }
+        let cost = edge.cost - search.column_price[edge.column.to_u64()]
+        if cost < first {
+            second = first
+            first = cost
+            column = edge.column
+        } else if cost < second {
+            second = cost
+        }
+    }
+    if second == std.f64.INFINITY { return row }
+    let at = column.to_u64()
+    let before = search.row_of[at]
+    if before != FREE && first == second { return row }
+    search.column_price[at] -= second - first
+    search.row_price[row.to_u64()] = second
+    search.row_of[at] = row
+    search.column_of[row.to_u64()] = column
+    if before != FREE { search.column_of[before.to_u64()] = FREE }
+    before
+}
+
+priv fn relax(mut search: Search, row: u32, base: f64, edges: [Edge]) {
+    let price = search.row_price[row.to_u64()]
+    for edge in edges {
+        let least = base + (edge.cost - price)
+        if least >= search.best { break }
+        let at = edge.column.to_u64()
+        if search.settled[at] { continue }
+        let distance = least - search.column_price[at]
+        if distance < search.distance[at] && distance < search.best {
+            if search.distance[at] == std.f64.INFINITY { search.touched.push(edge.column) }
+            search.distance[at] = distance
+            search.parent[at] = row
+            if search.row_of[at] == FREE {
+                search.best = distance
+                search.sink = edge.column
+            } else {
+                search.heap.push(Reached { distance, column: edge.column })
+            }
+        }
+    }
+}
+
+priv fn augment(mut search: Search, start: u32, rows: [Row]) -> bool {
+    search.best = std.f64.INFINITY
+    search.sink = FREE
+    search.heap.clear()
+    relax(mut search, start, 0.0, rows[start.to_u64()].edges)
+    while search.heap.pop() is .Some(reached) {
+        if reached.distance >= search.best { break }
+        let at = reached.column.to_u64()
+        if search.settled[at] || reached.distance > search.distance[at] { continue }
+        search.settled[at] = true
+        let row = search.row_of[at]
+        relax(mut search, row, reached.distance, rows[row.to_u64()].edges)
+    }
+    if search.sink == FREE { return false }
+    for index in 0..search.touched.len() {
+        let at = search.touched[index].to_u64()
+        if search.settled[at] {
+            let slack = search.best - search.distance[at]
+            search.row_price[search.row_of[at].to_u64()] += slack
+            search.column_price[at] -= slack
+        }
+    }
+    search.row_price[start.to_u64()] += search.best
+    let column = search.sink
+    while true {
+        let row = search.parent[column.to_u64()]
+        let previous = search.column_of[row.to_u64()]
+        search.row_of[column.to_u64()] = row
+        search.column_of[row.to_u64()] = column
+        if row == start { break }
+        column = previous
+    }
+    for index in 0..search.touched.len() {
+        let at = search.touched[index].to_u64()
+        search.distance[at] = std.f64.INFINITY
+        search.settled[at] = false
+    }
+    search.touched.clear()
+    true
+}
+
+pub fn cheapest_assignment(rows: [Row], columns: u64) -> Option<Vec<u32>> {
+    let search = Search {
+        row_price: Vec.filled(rows.len(), 0.0),
+        column_price: Vec.filled(columns, 0.0),
+        row_of: Vec.filled(columns, FREE),
+        column_of: Vec.filled(rows.len(), FREE),
+        distance: Vec.filled(columns, std.f64.INFINITY),
+        parent: Vec.filled(columns, FREE),
+        settled: Vec.filled(columns, false),
+        touched: [],
+        heap: std.BinaryHeap.new<Reached>(),
+        best: 0.0,
+        sink: FREE,
+    }
+    let left: Vec<u32> = []
+    let bids = rows.len() * BIDS
+    for start in 0..rows.len() {
+        let row = start.to_u32()
+        while row != FREE {
+            let next = if bids == 0 { row } else { bid(mut search, row, rows[row.to_u64()].edges) }
+            if next == row {
+                left.push(row)
+                break
+            }
+            bids -= 1
+            row = next
+        }
+    }
+    for row in left {
+        if !augment(mut search, row, rows) { return .None }
+    }
+    .Some(search.column_of)
+}
