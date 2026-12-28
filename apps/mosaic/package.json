@@ -24,6 +24,7 @@
     "@effect/platform-node-shared": "catalog:",
     "@effect/sql-d1": "catalog:stack",
     "@effect/tsgo": "catalog:stack",
+    "@fontsource-variable/roboto-flex": "catalog:",
     "@opentelemetry/api": "catalog:",
     "@opentelemetry/exporter-trace-otlp-http": "catalog:",
     "@opentelemetry/sdk-logs": "catalog:",
