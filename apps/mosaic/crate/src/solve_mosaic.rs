@@ -8,19 +8,19 @@ use anyhow::{Context, Result, bail, ensure};
 use image::{GrayImage, RgbImage, RgbaImage};
 
 use crate::artist_picture::original_picture;
-use crate::blood;
 use crate::character::{Character, Source, Target};
+use crate::choose_tiles::choose_tiles;
 use crate::image::{
     BLOCKS, BLOCKS_X, BLOCKS_Y, CHANNELS, FEATURES, Filter, TILE_ASPECT, oklab, resize_gray,
     resize_rgb,
 };
+use crate::nearest::{Cell, Pool, Weights};
 use crate::net::get;
 use crate::pool_entry::{Entry, Features, load_pool};
 use crate::song::{NICONICO, YOUTUBE};
 
 use crate::assignment::{Assignment, Tile, variant_path};
 
-const CHANCES: usize = 24;
 const COVERAGE: f64 = 0.05;
 const ERROR_SCALE: f64 = 10000.0;
 const DELTA_DIGITS: f64 = 10000.0;
@@ -31,8 +31,6 @@ const MIN_COLS: u32 = 8;
 const MAX_COLS: u32 = 400;
 const OVERSAMPLE: u32 = 4;
 const TARGET_FILE: &str = "target.png";
-
-pub type Weights = [f32; BLOCKS];
 
 pub struct Grid {
     pub(crate) cols: u32,
@@ -248,15 +246,6 @@ fn block_distances(cell: &Features, tile: &Features) -> [f64; BLOCKS] {
     })
 }
 
-fn chances(cells: usize, pool: usize) -> Vec<u32> {
-    (0..cells)
-        .flat_map(|cell| {
-            let mut rng = fastrand::Rng::with_seed(cell as u64);
-            std::array::from_fn::<_, CHANCES, _>(|_| rng.usize(0..pool) as u32)
-        })
-        .collect()
-}
-
 pub fn assign(
     cells: &[Features],
     weights: &[Weights],
@@ -269,13 +258,12 @@ pub fn assign(
         cells.len(),
         pool.len()
     );
-    let chosen = blood::assign(
-        cells,
-        weights,
-        pool,
-        &chances(cells.len(), pool.len()),
-        variants,
-    )?;
+    let cells: Vec<Cell<'_>> = cells
+        .iter()
+        .zip(weights)
+        .map(|(features, weights)| Cell { features, weights })
+        .collect();
+    let chosen = choose_tiles(&cells, &Pool::new(pool), variants)?;
     for variant in &chosen {
         let unique: HashSet<&usize> = variant.iter().collect();
         ensure!(
