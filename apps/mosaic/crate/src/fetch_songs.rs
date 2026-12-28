@@ -8,8 +8,8 @@ use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::cache_file;
 use crate::net::get_with;
-
 use crate::song::{NICONICO, PROGRESS, SONGS, YOUTUBE};
 
 const PAGE: usize = 100;
@@ -71,19 +71,9 @@ fn top_rated(artist: u64, limit: usize) -> Result<Known> {
     keyed(songs)
 }
 
-fn write(path: &Path, data: &[u8]) -> Result<()> {
-    if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent)?;
-    }
-    let draft = path.with_extension("tmp");
-    fs::write(&draft, data)?;
-    fs::rename(draft, path)?;
-    Ok(())
-}
-
 fn write_songs(cache: &Path, songs: &Known) -> Result<()> {
     let listed: Vec<&Value> = songs.values().collect();
-    write(&cache.join(SONGS), &serde_json::to_vec(&listed)?)
+    cache_file::write(&cache.join(SONGS), &serde_json::to_vec(&listed)?)
 }
 
 fn resume(artist: u64, cache: &Path, known: Known) -> Result<Known> {
@@ -107,7 +97,7 @@ fn resume(artist: u64, cache: &Path, known: Known) -> Result<Known> {
         }
         if pages % CHECKPOINT == 0 {
             write_songs(cache, &merged)?;
-            write(&progress, &serde_json::to_vec(&Progress { start })?)?;
+            cache_file::write(&progress, &serde_json::to_vec(&Progress { start })?)?;
         }
         items = page(artist, start, BY_ADDITION, false)?.items;
     }

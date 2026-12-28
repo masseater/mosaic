@@ -1,0 +1,89 @@
+namespace mosaic
+
+priv fn cost_of(edges: [Edge], column: u32) -> f64 {
+    for edge in edges {
+        if edge.column == column { return edge.cost }
+    }
+    std.f64.INFINITY
+}
+
+priv fn tried(rows: [Vec<Edge>], row: u64, columns: u64, taken: u64) -> f64 {
+    if row == rows.len() { return 0.0 }
+    let best = std.f64.INFINITY
+    for column in 0..columns {
+        if taken >> column & 1 == 1 { continue }
+        let cost = cost_of(rows[row], column.to_u32())
+        if cost < best { best = std.f64.min(best, cost + tried(rows, row + 1, columns, taken | 1 << column)) }
+    }
+    best
+}
+
+priv fn sparse(mut rng: std.rand.Rng, rows: u64, columns: u64, costs: u64) -> Vec<Vec<Edge>> {
+    let graph: Vec<Vec<Edge>> = []
+    for _ in 0..rows {
+        let edges: Vec<Edge> = []
+        for column in 0..columns {
+            if rng.below(3) > 0 { edges.push(Edge { cost: rng.below(costs).to_f64() / 10.0, column: column.to_u32() }) }
+        }
+        edges.sort_by { left, right => order(left.cost, right.cost) }
+        graph.push(edges)
+    }
+    graph
+}
+
+priv fn as_rows(graph: [Vec<Edge>]) -> Vec<Row> {
+    let rows: Vec<Row> = []
+    for edges in graph { rows.push(Row { near: [], beyond: 0.0, chance: [], edges: edges.clone() }) }
+    rows
+}
+
+test "the total is the lowest one of every small sparse graph" {
+    let rng = std.rand.seeded(7)
+    let solved = 0u64
+    for round in 0..600 {
+        let rows = 1 + rng.below(5)
+        let columns = rows + rng.below(8 - rows)
+        let graph = sparse(mut rng, rows, columns, if round % 2 == 0 { 1000 } else { 4 })
+        let best = tried(graph, 0, columns, 0)
+        match cheapest_assignment(as_rows(graph), columns) {
+            .None => { assert best == std.f64.INFINITY }
+            .Some(chosen) => {
+                let total = 0.0f64
+                let taken = 0u64
+                for row in 0..rows {
+                    total += cost_of(graph[row], chosen[row])
+                    taken = taken | 1 << chosen[row].to_u64()
+                }
+                assert taken.popcount() == rows
+                assert std.f64.abs(total - best) < 0.000000001
+                solved += 1
+            }
+        }
+    }
+    assert solved > 300
+}
+
+test "two rows that can only take the same column have no assignment" {
+    let only: Vec<Edge> = [Edge { cost: 1.0, column: 0 }]
+    let graph: Vec<Vec<Edge>> = [only.clone(), only.clone()]
+    assert cheapest_assignment(as_rows(graph), 2) is .None
+}
+
+test "the cheapest edges come first whatever the order they arrive in" {
+    let rng = std.rand.seeded(11)
+    for round in 1..300 {
+        let edges: Vec<Edge> = []
+        let costs: Vec<f64> = []
+        for column in 0..round {
+            let cost = rng.below(if round % 2 == 0 { 1000 } else { 5 }).to_f64()
+            edges.push(Edge { cost, column: column.to_u32() })
+            costs.push(cost)
+        }
+        costs.sort_by { left, right => order(left, right) }
+        let count = 1 + rng.below(round)
+        assert cheapest_first(mut edges.items.slice_mut(0, round), count) == costs[count - 1]
+        for index in 0..round {
+            if index < count { assert edges[index].cost <= costs[count - 1] } else { assert edges[index].cost >= costs[count - 1] }
+        }
+    }
+}

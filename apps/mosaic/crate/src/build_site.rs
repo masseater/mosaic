@@ -6,12 +6,14 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow, bail};
-use image::{RgbImage, RgbaImage};
+use image::RgbImage;
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use crate::assignment::{Assignment, Tile, variant_path};
+use crate::blood;
+use crate::cache_file;
 use crate::character::Character;
 use crate::image::{Filter, crop_to_tile, decode_rgb, encode_jpeg, resize_rgb};
 use crate::net::{get, get_with};
@@ -23,6 +25,7 @@ const TILE: (u32, u32) = (640, 360);
 const QUALITY: u8 = 82;
 const ATLAS_QUALITY: f32 = 80.0;
 const ATLAS_METHOD: i32 = 6;
+const CHROMA: u32 = 2;
 const CHUNK: usize = 256;
 const CHUNK_DIR: &str = "tiles";
 const OG_SIZE: (u32, u32) = (1200, 630);
@@ -39,7 +42,11 @@ const PUBLISHED_TRIES: u32 = 2;
 const PUBLISHED_TIMEOUT: Duration = Duration::from_secs(30);
 const VERSION_LENGTH: usize = 16;
 const CACHE_NAME_LENGTH: usize = 24;
-const CODE: [&str; 2] = [include_str!("build_site.rs"), include_str!("image.rs")];
+const CODE: [&str; 3] = [
+    include_str!("build_site.rs"),
+    include_str!("image.rs"),
+    include_str!("../blood/sheet.blood"),
+];
 
 type Placed<'path> = (usize, &'path Path);
 type OgPages = Mutex<BTreeMap<String, String>>;
@@ -157,7 +164,7 @@ struct Sources<'run> {
 }
 
 fn save_tile(image: &RgbImage, path: &Path) -> Result<()> {
-    Ok(fs::write(path, encode_jpeg(image, QUALITY, true)?)?)
+    cache_file::write(path, &encode_jpeg(image, QUALITY, true)?)
 }
 
 fn fetch(url: &str, fallback: &str, sources: &Sources<'_>) -> Result<PathBuf> {
@@ -210,24 +217,43 @@ struct Sheet {
 }
 
 fn sheet(members: &[Placed<'_>], spec: &Sheet, out: &Path) -> Result<()> {
-    let mut canvas = RgbaImage::new(spec.size.0, spec.size.1);
+    let (columns, rows) = (spec.size.0 / spec.tile.0, spec.size.1 / spec.tile.1);
+    let mut filled = vec![0; (columns * rows) as usize];
+    let mut tiles = Vec::with_capacity(members.len());
     for &(cell, path) in members {
-        let tile = resize_rgb(&open(path)?, spec.tile, Filter::Lanczos)?;
         let cell = cell as u32;
-        let left = ((cell % spec.cols) % spec.side) * spec.tile.0;
-        let top = ((cell / spec.cols) % spec.side) * spec.tile.1;
-        for (x, y, pixel) in tile.enumerate_pixels() {
-            let [red, green, blue] = pixel.0;
-            canvas.put_pixel(left + x, top + y, image::Rgba([red, green, blue, 255]));
+        let (column, row) = (
+            (cell % spec.cols) % spec.side,
+            (cell / spec.cols) % spec.side,
+        );
+        filled[(row * columns + column) as usize] = 1;
+        let tile = resize_rgb(&open(path)?, spec.tile, Filter::Lanczos)?;
+        tiles.push((column * spec.tile.0, row * spec.tile.1, tile));
+    }
+    let mut canvas = RgbImage::new(spec.size.0, spec.size.1);
+    let shifts: &[i64] = if spec.tile.1.is_multiple_of(CHROMA) {
+        &[0]
+    } else {
+        &[-1, 1, 0]
+    };
+    for shift in shifts {
+        for (left, top, tile) in &tiles {
+            image::imageops::replace(&mut canvas, tile, i64::from(*left), i64::from(*top) + shift);
         }
     }
     let mut config = webp::WebPConfig::new().map_err(|()| anyhow!("WebP の設定を作れなかった"))?;
     config.quality = ATLAS_QUALITY;
     config.method = ATLAS_METHOD;
-    let encoded = webp::Encoder::from_rgba(canvas.as_raw(), canvas.width(), canvas.height())
+    let picture = webp::Encoder::from_rgb(canvas.as_raw(), canvas.width(), canvas.height())
         .encode_advanced(&config)
         .map_err(|error| anyhow!("WebP に書き出せなかった: {error:?}"))?;
-    Ok(fs::write(out, &*encoded)?)
+    if tiles.len() == filled.len() {
+        return Ok(fs::write(out, &*picture)?);
+    }
+    Ok(fs::write(
+        out,
+        blood::with_transparency(&filled, columns, spec.tile, &picture)?,
+    )?)
 }
 
 fn level(
@@ -415,11 +441,17 @@ fn variant(
         .zip(paths.iter().map(PathBuf::as_path))
         .collect();
     let grid = (assignment.cols, assignment.rows);
-    let levels = LEVELS
-        .iter()
-        .map(|&spec| level(&placed, grid, &out, spec))
-        .collect::<Result<Vec<_>>>()?;
-    og_card(&placed, grid, character, &out)?;
+    let (levels, card) = rayon::join(
+        || {
+            LEVELS
+                .par_iter()
+                .map(|&spec| level(&placed, grid, &out, spec))
+                .collect::<Result<Vec<_>>>()
+        },
+        || og_card(&placed, grid, character, &out),
+    );
+    let levels = levels?;
+    card?;
     fs::write(out.join(TILES_FILE), serde_json::to_vec(&assignment.tiles)?)?;
     for (index, chunk) in assignment.tiles.chunks(CHUNK).enumerate() {
         fs::write(
@@ -513,7 +545,7 @@ pub fn site(
             )
         })
         .collect::<Result<Vec<_>>>();
-    fs::write(og_path, serde_json::to_vec(&*locked(&og)?)?)?;
+    cache_file::write(&og_path, &serde_json::to_vec(&*locked(&og)?)?)?;
     let mut variants = built?.into_iter();
     let first = variants.next().context("variants が 0 である")?;
     let rest: Vec<Variant> = variants.collect();
@@ -585,6 +617,7 @@ mod tests {
         assert!(at(8, 4)[0] > 200 && at(8, 4)[2] < 60 && at(8, 4)[3] == 255);
         assert!(at(24, 13)[2] > 200 && at(24, 13)[0] < 60 && at(24, 13)[3] == 255);
         assert_eq!(at(40, 4)[3], 0);
+        assert!(at(8, 8)[0] > 200 && at(24, 9)[2] > 200);
         fs::remove_dir_all(dir).unwrap();
     }
 }

@@ -1,0 +1,160 @@
+namespace mosaic
+
+priv const PACKED: u64 = 8
+priv const LONGEST_COPY: u64 = 4096
+priv const ABOVE: u64 = 0
+priv const LEFT: u64 = 1
+priv const OPAQUE: u8 = 255
+
+priv const ALPHA_LOSSLESS: u8 = 1
+priv const HAS_ALPHA: u8 = 0x10
+priv const EXTENDED: u64 = 10
+priv const CHUNK_HEAD: u64 = 8
+priv const RIFF_HEAD: u64 = 12
+
+priv struct Bits {
+    bytes: Vec<u8>
+    held: u64
+    count: u64
+}
+
+priv fn Bits.put(mut bits: Bits, value: u64, count: u64) {
+    bits.held = bits.held | (value << bits.count)
+    bits.count += count
+    while bits.count >= 8 {
+        bits.bytes.push((bits.held & 255).to_u8())
+        bits.held = bits.held >> 8
+        bits.count -= 8
+    }
+}
+
+priv fn Bits.code(mut bits: Bits, value: u64, count: u64) {
+    let turned = 0u64
+    for bit in 0..count { turned = turned << 1 | (value >> bit & 1) }
+    bits.put(turned, count)
+}
+
+priv fn Bits.end(move bits: Bits) -> Vec<u8> {
+    if bits.count > 0 { bits.put(0, 8 - bits.count) }
+    bits.bytes
+}
+
+priv fn Bits.only_zero(mut bits: Bits) { bits.put(0b0001, 4) }
+
+priv fn Bits.zero_or(mut bits: Bits, other: u64) {
+    bits.put(0b0011, 4)
+    bits.put(other, 8)
+}
+
+priv fn Bits.mask_code(mut bits: Bits) {
+    bits.put(0, 1)
+    bits.put(4, 4)
+    for length in [0u64, 2, 0, 0, 0, 0, 2, 1] { bits.put(length, 3) }
+    bits.put(0, 1)
+    bits.code(0b10, 2)
+    bits.code(0b11, 2)
+    bits.put(138 - 11, 7)
+    bits.code(0b11, 2)
+    bits.put(116 - 11, 7)
+    bits.code(0b10, 2)
+    for _ in 0..20 { bits.code(0, 1) }
+    for _ in 0..4 { bits.code(0b10, 2) }
+}
+
+priv fn Bits.literal(mut bits: Bits, opaque: bool) { bits.code(if opaque { 1 } else { 0 }, 4) }
+
+priv fn Bits.again(mut bits: Bits, length: u64, from: u64) {
+    let left = length
+    while left > 0 {
+        let step = std.num.min(left, LONGEST_COPY)
+        let value = step - 1
+        let prefix = value
+        let extra = 0u64
+        if value >= 4 {
+            let high = 63 - value.leading_zeros()
+            extra = high - 1
+            prefix = 2 * high + (value >> extra & 1)
+        }
+        if prefix < 20 { bits.code(12 + prefix, 5) } else { bits.code(prefix - 18, 4) }
+        bits.put(value & ((1 << extra) - 1), extra)
+        bits.put(from, 1)
+        left -= step
+    }
+}
+
+priv fn mask(filled: [u8], columns: u64, tile_width: u64, tile_height: u64) -> Vec<u8> {
+    let bits = Bits { bytes: [ALPHA_LOSSLESS], held: 0, count: 0 }
+    bits.put(1, 1)
+    bits.put(3, 2)
+    bits.put(1, 8)
+    bits.put(0, 1)
+    bits.zero_or(OPAQUE.to_u64())
+    for _ in 0..4 { bits.only_zero() }
+    bits.put(0b10, 2)
+    bits.put(0, 1)
+    bits.put(0, 1)
+    bits.put(0, 1)
+    bits.mask_code()
+    for _ in 0..3 { bits.only_zero() }
+    bits.zero_or(LEFT)
+    let tile = tile_width / PACKED
+    let line = columns * tile
+    let above = 0u64
+    for row in 0..filled.len() / columns {
+        let cells = filled[row * columns..(row + 1) * columns]
+        let repeats = row > 0
+        if repeats {
+            let before = filled[(row - 1) * columns..row * columns]
+            for column in 0..columns { repeats = repeats && cells[column] == before[column] }
+        }
+        if repeats {
+            above += line * tile_height
+            continue
+        }
+        bits.again(above, ABOVE)
+        let column = 0u64
+        while column < columns {
+            let opaque = cells[column]
+            let end = column + 1
+            while end < columns && cells[end] == opaque { end += 1 }
+            bits.literal(opaque != 0)
+            bits.again((end - column) * tile - 1, LEFT)
+            column = end
+        }
+        above = line * (tile_height - 1)
+    }
+    bits.again(above, ABOVE)
+    bits.end()
+}
+
+priv fn put_size(mut out: Vec<u8>, size: u64, bytes: u64) {
+    for index in 0..bytes { out.push((size >> index * 8 & 255).to_u8()) }
+}
+
+priv fn put_chunk(mut out: Vec<u8>, name: str, body: [u8]) {
+    for index in 0..name.len() { out.push(name.byte(index)) }
+    put_size(mut out, body.len(), 4)
+    out.push_bytes(body)
+    if body.len() % 2 == 1 { out.push(0) }
+}
+
+@export("mosaic_sheet")
+pub fn sheet(filled: [u8], columns: u64, tile_width: u64, tile_height: u64, picture: [u8], mut out: [u8]) -> u64 {
+    let width = columns * tile_width
+    let height = filled.len() / columns * tile_height
+    let alpha = mask(filled, columns, tile_width, tile_height)
+    let extended: Vec<u8> = [HAS_ALPHA, 0, 0, 0]
+    put_size(mut extended, width - 1, 3)
+    put_size(mut extended, height - 1, 3)
+    let file: Vec<u8> = Vec.with_capacity(picture.len() + alpha.len() + 64)
+    file.push_bytes(picture[0..RIFF_HEAD])
+    put_chunk(mut file, "VP8X", extended)
+    put_chunk(mut file, "ALPH", alpha)
+    file.push_bytes(picture[RIFF_HEAD..picture.len()])
+    let size = file.len() - CHUNK_HEAD
+    for index in 0..4 { file[4 + index] = (size >> index * 8 & 255).to_u8() }
+    if file.len() <= out.len() {
+        for index in 0..file.len() { out[index] = file[index] }
+    }
+    file.len()
+}

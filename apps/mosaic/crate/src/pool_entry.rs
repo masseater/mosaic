@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::image::FEATURES;
 
-pub const SMALL_DIR: &str = "small";
+const SMALL_DIR: &str = "small";
 pub const POOL_FILE: &str = "pool.json";
 pub const FEATURES_FILE: &str = "features.json";
 pub const DOWNLOADS: usize = 16;
