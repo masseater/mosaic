@@ -12,13 +12,13 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use crate::assignment::{Assignment, Tile, variant_path};
-use crate::blood;
 use crate::cache_file;
 use crate::character::Character;
 use crate::image::{Filter, crop_to_tile, decode_rgb, encode_jpeg, resize_rgb};
 use crate::net::{get, get_with};
 use crate::pool_entry::{DOWNLOADS, Entry, POOL_FILE, small_path};
 use crate::song::{YOUTUBE_SIZES, youtube_thumbnails};
+use crate::transparency::Mask;
 
 const LEVELS: [(&str, u32, u32); 4] = [("xs", 16, 0), ("s", 48, 16), ("l", 160, 8), ("t", 640, 4)];
 const TILE: (u32, u32) = (640, 360);
@@ -45,7 +45,7 @@ const CACHE_NAME_LENGTH: usize = 24;
 const CODE: [&str; 3] = [
     include_str!("build_site.rs"),
     include_str!("image.rs"),
-    include_str!("../blood/sheet.blood"),
+    include_str!("transparency.rs"),
 ];
 
 type Placed<'path> = (usize, &'path Path);
@@ -218,7 +218,7 @@ struct Sheet {
 
 fn sheet(members: &[Placed<'_>], spec: &Sheet, out: &Path) -> Result<()> {
     let (columns, rows) = (spec.size.0 / spec.tile.0, spec.size.1 / spec.tile.1);
-    let mut filled = vec![0; (columns * rows) as usize];
+    let mut filled = vec![false; (columns * rows) as usize];
     let mut tiles = Vec::with_capacity(members.len());
     for &(cell, path) in members {
         let cell = cell as u32;
@@ -226,7 +226,7 @@ fn sheet(members: &[Placed<'_>], spec: &Sheet, out: &Path) -> Result<()> {
             (cell % spec.cols) % spec.side,
             (cell / spec.cols) % spec.side,
         );
-        filled[(row * columns + column) as usize] = 1;
+        filled[(row * columns + column) as usize] = true;
         let tile = resize_rgb(&open(path)?, spec.tile, Filter::Lanczos)?;
         tiles.push((column * spec.tile.0, row * spec.tile.1, tile));
     }
@@ -250,10 +250,12 @@ fn sheet(members: &[Placed<'_>], spec: &Sheet, out: &Path) -> Result<()> {
     if tiles.len() == filled.len() {
         return Ok(fs::write(out, &*picture)?);
     }
-    Ok(fs::write(
-        out,
-        blood::with_transparency(&filled, columns, spec.tile, &picture)?,
-    )?)
+    let mask = Mask {
+        filled,
+        columns,
+        tile: spec.tile,
+    };
+    Ok(fs::write(out, mask.cover(&picture)?)?)
 }
 
 fn level(
