@@ -2,7 +2,7 @@
 
 This workspace is the site at `masseater.dev/mosaic`. It shows mosaic art made from the video thumbnails of each character.
 
-`crate/` holds the Rust tool that builds the files the site serves for each character, and `bin/character.ts` runs its steps for one character. In one measurement, a cold run of miku took 2 h 40 min to crawl VocaDB, 57 min to fetch the thumbnails, 3 min to solve and about 22 min per site variant (8 variants), which is more than one job allows. Later runs fetch only the new songs.
+`crate/` holds the Rust tool that builds the files the site serves for each character, and `bin/character.ts` runs its steps for one character. In one measurement, a cold run of miku took 3 h to crawl VocaDB, 53 min to fetch the thumbnails, 14 s to solve and about 18 min per site variant (8 variants), which is more than one job allows. The variants mostly wait for the Niconico pages, which are read one at a time. Later runs fetch only the new songs.
 
 The `build-characters` workflow builds the tool once, runs it in one job per character, deploys the files of each character and then the site. Dispatch it with `only` set to a slug to build one character. It keeps what a build fetched as the artifact `fetched-<slug>` for 90 days, from which the next build goes on, and a build that runs out of time dispatches the workflow again for its character.
 

@@ -1,26 +1,40 @@
 use std::io::Read;
+use std::sync::LazyLock;
 use std::thread::sleep;
 use std::time::Duration;
 
 use ureq::tls::{RootCerts, TlsConfig};
 
+use crate::pool_entry::DOWNLOADS;
+
 const USER_AGENT: &str = "thumb-mosaic (+https://github.com/masseater/mosaic)";
 const BODY_LIMIT: u64 = 1 << 30;
 const GONE: [u16; 3] = [403, 404, 410];
+const HOSTS: usize = 4;
 pub const TRIES: u32 = 6;
 pub const TIMEOUT: Duration = Duration::from_secs(120);
 
-fn fetch(url: &str, timeout: Duration) -> Result<Vec<u8>, ureq::Error> {
-    let agent: ureq::Agent = ureq::Agent::config_builder()
-        .timeout_global(Some(timeout))
+static AGENT: LazyLock<ureq::Agent> = LazyLock::new(|| {
+    ureq::Agent::config_builder()
+        .user_agent(USER_AGENT)
+        .max_idle_connections(HOSTS * DOWNLOADS)
+        .max_idle_connections_per_host(DOWNLOADS)
         .tls_config(
             TlsConfig::builder()
                 .root_certs(RootCerts::PlatformVerifier)
                 .build(),
         )
         .build()
-        .into();
-    let mut response = agent.get(url).header("User-Agent", USER_AGENT).call()?;
+        .into()
+});
+
+fn fetch(url: &str, timeout: Duration) -> Result<Vec<u8>, ureq::Error> {
+    let mut response = AGENT
+        .get(url)
+        .config()
+        .timeout_global(Some(timeout))
+        .build()
+        .call()?;
     let mut body = Vec::new();
     response
         .body_mut()
