@@ -13,11 +13,16 @@ import {
 } from "effect";
 import { Command } from "effect/cli";
 
+import { manifestPath } from "#/assign-tiles/index.ts";
+
 /** @hime5 mosaic.character-command.cache */
 const CACHE = "apps/mosaic/crate/.cache";
 
 /** @hime5 mosaic.character-command.persist */
 const PERSIST = "apps/mosaic/crate/.persist";
+
+/** @hime5 mosaic.character-command.public */
+const PUBLIC = "apps/mosaic/public";
 
 /** @hime5 mosaic.character-command.mosaic */
 const MOSAIC = "target/release/mosaic";
@@ -169,6 +174,12 @@ const buildWithinBudget = Effect.fn(function* buildWithinBudget(slug: string) {
   return Option.getOrElse(outcome, () => OUTCOME.timedOut);
 });
 
+const hasNewSite = Effect.fn(function* hasNewSite(slug: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const manifest = yield* inRepository(`${PUBLIC}/${manifestPath(slug)}`);
+  return yield* fs.exists(manifest);
+});
+
 /** @hime5 mosaic.character-command.character */
 const character = Effect.gen(function* character() {
   const slug = yield* Config.String("CHARACTER");
@@ -179,8 +190,9 @@ const character = Effect.gen(function* character() {
     buildWithinBudget(slug),
     Effect.ensuring(copied(cache, persist).pipe(Effect.orDie)),
   );
+  const isNew = yield* hasNewSite(slug);
   yield* writeOutputs({
-    deploy: String(outcome === OUTCOME.built),
+    deploy: String(outcome === OUTCOME.built && isNew),
     resume: String(outcome === OUTCOME.timedOut),
   });
 });
