@@ -40,7 +40,7 @@ catalogs:
     "@alchemy.run/cloudflare": 2.0.0-beta.88
     "@alchemy.run/cloudflare-runtime": 2.0.0-beta.88
     "@effect/sql-d1": 4.2.2
-    "@effect/tsgo": 0.80.0
+    "@effect/tsgo": 0.81.1
     alchemy: 2.0.0-beta.88
     drizzle-orm: 1.0.0-rc.6
     effect: 4.2.2
