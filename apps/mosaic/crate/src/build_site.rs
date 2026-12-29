@@ -375,43 +375,26 @@ fn version(character: &Character, raw: &[u8]) -> String {
     hex(&hasher.finalize(), VERSION_LENGTH)
 }
 
-fn reuse_published(character: &Character, data: &Path, public: &Path) -> Result<bool> {
+fn is_published(character: &Character, data: &Path) -> Result<bool> {
     let versions = (0..character.variants)
         .map(|variant| Ok(version(character, &fs::read(variant_path(data, variant))?)))
         .collect::<Result<Vec<_>>>()?;
-    let base = format!("{PUBLISHED}/{}", character.slug);
-    let Some(raw) = get_with(
-        &format!("{base}/{MANIFEST}"),
+    Ok(get_with(
+        &format!("{PUBLISHED}/{}/{MANIFEST}", character.slug),
         PUBLISHED_TRIES,
         PUBLISHED_TIMEOUT,
-    ) else {
-        return Ok(false);
-    };
-    let Ok(manifest) = serde_json::from_slice::<Manifest>(&raw) else {
-        return Ok(false);
-    };
-    if manifest
-        .variants
-        .iter()
-        .map(|variant| &variant.version)
-        .ne(&versions)
-    {
-        return Ok(false);
-    }
-    let Some(candidates) = get_with(
-        &format!("{base}/{}", manifest.candidates),
-        PUBLISHED_TRIES,
-        PUBLISHED_TIMEOUT,
-    ) else {
-        return Ok(false);
-    };
-    fs::write(public.join(MANIFEST), raw)?;
-    fs::write(public.join(CANDIDATES), candidates)?;
-    eprintln!(
-        "site {} 公開中のリビジョンと同じなので作り直さない",
-        character.slug
-    );
-    Ok(true)
+    )
+    .is_some_and(|raw| lists_versions(&raw, &versions)))
+}
+
+fn lists_versions(manifest: &[u8], versions: &[String]) -> bool {
+    serde_json::from_slice::<Manifest>(manifest).is_ok_and(|manifest| {
+        manifest
+            .variants
+            .iter()
+            .map(|variant| &variant.version)
+            .eq(versions)
+    })
 }
 
 fn variant(
@@ -519,10 +502,14 @@ pub fn site(
     if public.exists() {
         fs::remove_dir_all(&public)?;
     }
-    fs::create_dir_all(&public)?;
-    if reuse_published(character, data, &public)? {
+    if is_published(character, data)? {
+        eprintln!(
+            "site {} 公開中のリビジョンと同じなので作り直さない",
+            character.slug
+        );
         return Ok(());
     }
+    fs::create_dir_all(&public)?;
     let smalls = smalls(pool)?;
     let og_path = pool.join(NICO_OG);
     let og: OgPages = Mutex::new(if og_path.exists() {
@@ -589,6 +576,19 @@ pub fn site(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_manifest_lists_versions_only_when_all_of_them_match_in_order() {
+        let manifest = br#"{"character":"a","credit":"b","cols":1,"rows":1,"levels":[],
+            "tile":{"width":640,"height":360},"cells":[0],"tiles":"tiles.json",
+            "chunk":{"size":256,"dir":"tiles"},"og":"0/x/og.jpg","candidates":"candidates.json",
+            "variants":[{"version":"x","meanDelta":0.1},{"version":"y","meanDelta":0.2}]}"#;
+        let versions = |names: &[&str]| names.iter().map(ToString::to_string).collect::<Vec<_>>();
+        assert!(lists_versions(manifest, &versions(&["x", "y"])));
+        assert!(!lists_versions(manifest, &versions(&["y", "x"])));
+        assert!(!lists_versions(manifest, &versions(&["x"])));
+        assert!(!lists_versions(b"<html></html>", &versions(&["x", "y"])));
+    }
 
     #[test]
     fn youtube_thumbnails_come_from_the_video_in_either_url_form() {
