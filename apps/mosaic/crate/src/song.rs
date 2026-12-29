@@ -73,7 +73,7 @@ pub fn thumbnail_candidates<'song>(
         return Some((youtube, youtube_thumbnails(&youtube.id, sizes)));
     }
     let niconico = original_pv(song, NICONICO)?;
-    let thumbnail = niconico.thumb_url.as_ref()?;
+    let thumbnail = niconico.thumb_url.as_ref().filter(|url| !url.is_empty())?;
     Some((niconico, vec![secure(thumbnail)]))
 }
 
@@ -110,6 +110,14 @@ mod tests {
         let (pv, urls) = thumbnail_candidates(&found, &YOUTUBE_SIZES).unwrap();
         assert_eq!(secure_url(pv), "https://nico/sm9");
         assert_eq!(urls, ["https://nico/9.jpg"]);
+    }
+
+    #[test]
+    fn has_no_candidate_when_the_niconico_thumbnail_is_empty() {
+        let found = song(
+            r#"[{"service":"NicoNicoDouga","pvType":"Original","pvId":"sm9","url":"http://nico/sm9","thumbUrl":""}]"#,
+        );
+        assert!(thumbnail_candidates(&found, &YOUTUBE_SIZES).is_none());
     }
 
     #[test]
