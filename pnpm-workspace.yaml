@@ -19,10 +19,10 @@ catalog:
   "@opentelemetry/sdk-logs": 3.2.0
   "@opentelemetry/sdk-trace": 3.2.0
   "@r_masseater/cloudflare-site": 0.7.5
-  "@r_masseater/msch": 0.216.5
+  "@r_masseater/msch": 0.216.6
   "@r_masseater/node-repo": 0.21.3
   "@r_masseater/og-card": 0.4.2
-  "@r_masseater/plover": 0.12.0
+  "@r_masseater/plover": 0.12.2
   "@r_masseater/quinvaro": 0.5.5
   "@r_masseater/workers-otel": 0.23.1
   "@resvg/resvg-js": 2.6.2
