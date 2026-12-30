@@ -13,7 +13,7 @@ catalog:
   "@effect/opentelemetry": 4.2.3
   "@effect/platform-node": 4.2.3
   "@effect/platform-node-shared": 4.2.3
-  "@fontsource-variable/roboto-flex": 6.0.0
+  "@fontsource-variable/roboto-flex": 6.0.1
   "@opentelemetry/api": 1.10.0
   "@opentelemetry/exporter-trace-otlp-http": 0.303.0
   "@opentelemetry/sdk-logs": 3.2.0
@@ -33,7 +33,7 @@ catalog:
   parse5: 8.1.1
   playwright-core: 1.66.1
   satori: 0.67.1
-  simple-icons: 16.41.0
+  simple-icons: 16.42.0
   vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
 catalogs:
   stack:
