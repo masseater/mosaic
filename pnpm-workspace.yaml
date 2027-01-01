@@ -32,7 +32,7 @@ catalog:
   miniflare: 5.20261217.1
   parse5: 8.1.1
   playwright-core: 1.66.1
-  satori: 0.67.1
+  satori: 0.67.2
   simple-icons: 16.42.0
   vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
 catalogs:
