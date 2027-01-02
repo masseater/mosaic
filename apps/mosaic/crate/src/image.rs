@@ -2,6 +2,8 @@ use anyhow::{Context, Result, ensure};
 use fast_image_resize as fr;
 use image::{GrayImage, RgbImage};
 
+use crate::number::narrow;
+
 pub const BLOCKS_X: u32 = 4;
 pub const BLOCKS_Y: u32 = 3;
 pub const BLOCKS: usize = (BLOCKS_X * BLOCKS_Y) as usize;
@@ -103,7 +105,7 @@ pub fn features(image: &RgbImage) -> Result<[f32; FEATURES]> {
     let mut found = [0.0; FEATURES];
     for (block, pixel) in blocks.pixels().enumerate() {
         for (channel, value) in oklab(pixel.0).into_iter().enumerate() {
-            found[block * CHANNELS + channel] = value as f32;
+            found[block * CHANNELS + channel] = narrow(value);
         }
     }
     Ok(found)
@@ -111,7 +113,8 @@ pub fn features(image: &RgbImage) -> Result<[f32; FEATURES]> {
 
 fn luma(rgb: [u8; 3]) -> u8 {
     let [red, green, blue] = rgb.map(u32::from);
-    ((red * 19595 + green * 38470 + blue * 7471 + 0x8000) >> 16) as u8
+    let [_, luma, _, _] = (red * 19595 + green * 38470 + blue * 7471 + 0x8000).to_be_bytes();
+    luma
 }
 
 pub fn dhash(image: &RgbImage) -> Result<[u8; 8]> {
@@ -120,10 +123,9 @@ pub fn dhash(image: &RgbImage) -> Result<[u8; 8]> {
     });
     let small = resize_gray(&gray, (9, 8), Filter::Box)?;
     let mut hash = [0; 8];
-    for (y, byte) in hash.iter_mut().enumerate() {
+    for (y, byte) in (0..).zip(&mut hash) {
         for x in 0..8 {
-            let brighter =
-                small.get_pixel(x + 1, y as u32).0[0] > small.get_pixel(x, y as u32).0[0];
+            let brighter = small.get_pixel(x + 1, y).0[0] > small.get_pixel(x, y).0[0];
             *byte = (*byte << 1) | u8::from(brighter);
         }
     }
@@ -135,8 +137,8 @@ pub fn decode_rgb(raw: &[u8]) -> Result<RgbImage> {
 }
 
 pub fn encode_jpeg(image: &RgbImage, quality: u8, progressive: bool) -> Result<Vec<u8>> {
-    let mut encoded = Vec::new();
-    let mut encoder = jpeg_encoder::Encoder::new(&mut encoded, quality);
+    let mut jpeg = Vec::new();
+    let mut encoder = jpeg_encoder::Encoder::new(&mut jpeg, quality);
     encoder.set_sampling_factor(jpeg_encoder::SamplingFactor::R_4_2_0);
     encoder.set_progressive(progressive);
     encoder.set_optimized_huffman_tables(progressive);
@@ -146,7 +148,7 @@ pub fn encode_jpeg(image: &RgbImage, quality: u8, progressive: bool) -> Result<V
         u16::try_from(image.height())?,
         jpeg_encoder::ColorType::Rgb,
     )?;
-    Ok(encoded)
+    Ok(jpeg)
 }
 
 #[cfg(test)]
@@ -166,7 +168,9 @@ mod tests {
 
     #[test]
     fn crop_to_tile_keeps_the_centre_at_sixteen_to_nine() {
-        let wide = RgbImage::from_fn(400, 90, |x, _| image::Rgb([(x / 2) as u8, 0, 0]));
+        let wide = RgbImage::from_fn(400, 90, |x, _| {
+            image::Rgb([u8::try_from(x / 2).unwrap(), 0, 0])
+        });
         let cropped = crop_to_tile(&wide);
         assert_eq!(cropped.dimensions(), (160, 90));
         assert_eq!(cropped.get_pixel(0, 0).0[0], 60);
@@ -190,9 +194,12 @@ mod tests {
 
     #[test]
     fn dhash_sets_a_bit_where_the_right_neighbour_is_brighter() {
-        let rising = RgbImage::from_fn(90, 80, |x, _| image::Rgb([(x * 2) as u8; 3]));
+        let rising =
+            RgbImage::from_fn(90, 80, |x, _| image::Rgb([u8::try_from(x * 2).unwrap(); 3]));
         assert_eq!(dhash(&rising).unwrap(), [0xff; 8]);
-        let falling = RgbImage::from_fn(90, 80, |x, _| image::Rgb([(180 - x * 2) as u8; 3]));
+        let falling = RgbImage::from_fn(90, 80, |x, _| {
+            image::Rgb([u8::try_from(180 - x * 2).unwrap(); 3])
+        });
         assert_eq!(dhash(&falling).unwrap(), [0; 8]);
     }
 }

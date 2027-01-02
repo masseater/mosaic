@@ -13,6 +13,7 @@ mod image;
 mod matching;
 mod nearest;
 mod net;
+mod number;
 mod pool_entry;
 mod solve_mosaic;
 mod song;

@@ -3,6 +3,8 @@ use std::collections::BinaryHeap;
 
 use anyhow::{Result, bail};
 
+use crate::number::count;
+
 const FREE: u32 = u32::MAX;
 const BIDS_PER_ROW: usize = 40;
 
@@ -218,7 +220,7 @@ pub fn cheapest_assignment<Row: AsRef<[Edge]>>(rows: &[Row], columns: usize) -> 
     let mut search = Search::new(rows, columns);
     let mut left = Vec::new();
     let mut bids = rows.len() * BIDS_PER_ROW;
-    for start in 0..rows.len() as u32 {
+    for start in 0..count(rows.len()) {
         let mut row = start;
         while row != FREE {
             if bids == 0 {
@@ -288,7 +290,7 @@ mod tests {
         let mut solved = 0;
         for round in 0..600 {
             let rows = rng.usize(1..6);
-            let columns = rng.u32(rows as u32..8);
+            let columns = rng.u32(count(rows)..8);
             let costs = if round % 2 == 0 { FINE } else { FULL_OF_TIES };
             let graph = sparse(&mut rng, rows, columns, costs);
             let found = cheapest_assignment(&graph, columns as usize);
