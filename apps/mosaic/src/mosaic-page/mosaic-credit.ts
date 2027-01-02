@@ -1,4 +1,4 @@
-import { verbatim } from "@r_masseater/plover";
+import { hrefOf, verbatim } from "@r_masseater/plover";
 import {
   Cluster,
   Fullscreen,
@@ -27,7 +27,7 @@ const creditsOf = <Msg>({
     onNone: () => html.span.children(messages.text("credits")),
     onSome: (found) =>
       Link(html, {
-        href: AppRoute.print(AppRoute.Credits({ params: { slug }, search: { seed: found } })),
+        href: hrefOf(AppRoute, AppRoute.Credits({ params: { slug }, search: { seed: found } })),
       }).children(messages.text("credits")),
   });
 

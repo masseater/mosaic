@@ -2,7 +2,7 @@ import { layout } from "@r_masseater/plover";
 
 import { AppRoute } from "#/config/index.ts";
 
-import { cardOf } from "./head.ts";
+import { cardOf } from "./card.ts";
 
 /** @stability experimental */
 export const MosaicShell = layout(AppRoute, {

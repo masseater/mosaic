@@ -1,3 +1,4 @@
+import { hrefOf } from "@r_masseater/plover";
 import { Array as Arr, Effect, Schema, pipe } from "effect";
 import { Route } from "effect/ui";
 
@@ -55,13 +56,13 @@ export const CreditsRoute = AppRoute.subset(["Credits"]);
  * @hime5 mosaic.routes.prerendered
  * @stability experimental
  */
-export const PRERENDERED: readonly string[] = [
-  AppRoute.print(AppRoute.Gallery()),
+export const PRERENDERED = [
+  "/" as const,
   ...pipe(
     SLUGS,
     Arr.flatMap((slug) => [
-      AppRoute.print(AppRoute.Mosaic({ params: { slug }, search: {} })),
-      AppRoute.print(AppRoute.Credits({ params: { slug }, search: {} })),
+      hrefOf(AppRoute, AppRoute.Mosaic({ params: { slug }, search: {} })),
+      hrefOf(AppRoute, AppRoute.Credits({ params: { slug }, search: {} })),
     ]),
   ),
 ];

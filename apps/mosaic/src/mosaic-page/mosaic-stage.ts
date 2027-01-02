@@ -5,8 +5,8 @@ import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 
 import { messages } from "#/messages.ts";
-import { MosaicViewer, ViewerEvent } from "#/mosaic/index.ts";
-import type { ViewerEventValue, ViewerRequestValue } from "#/mosaic/index.ts";
+import { MosaicViewer, ViewerEvent } from "#/mosaic-page/view-mosaic/index.ts";
+import type { ViewerEventValue, ViewerRequestValue } from "#/mosaic-page/view-mosaic/index.ts";
 
 import { MosaicLoading } from "./mosaic-loading.ts";
 import { MosaicMessage } from "./mosaic-message.ts";

@@ -1,25 +1,16 @@
 import { shown } from "@r_masseater/plover";
-import { Array as Arr, Layer, Option } from "effect";
-import { FetchHttpClient } from "effect/http";
+import { Array as Arr, Option } from "effect";
 import type { Component, View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 
-import { loadTilesLayer, loadVisitLayer } from "#/mosaic/index.ts";
-import type { ViewerRequestValue, LoadTiles, LoadVisit } from "#/mosaic/index.ts";
+import type { ViewerRequestValue } from "#/mosaic-page/view-mosaic/index.ts";
+import type { LoadTiles, LoadVisit } from "#/mosaic/index.ts";
 
 import { MosaicLoading } from "./mosaic-loading.ts";
 import { ViewerStatus } from "./mosaic-message.ts";
 import type { MosaicMessageValue } from "./mosaic-message.ts";
 import { MosaicStage } from "./mosaic-stage.ts";
 import { overlayState, startedVisit } from "./mosaic-state.ts";
-
-/**
- * @hime5 mosaic.mosaic-body.data-layer
- * @stability experimental
- */
-export const DataLayer = Layer.mergeAll(loadVisitLayer, loadTilesLayer).pipe(
-  Layer.provide(FetchHttpClient.layer),
-);
 
 /**
  * @hime5 mosaic.mosaic-body.body-model

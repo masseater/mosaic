@@ -1,4 +1,4 @@
-import { shownList, verbatim } from "@r_masseater/plover";
+import { hrefOf, shownList, verbatim } from "@r_masseater/plover";
 import { Heading, Link, List, Text, Main } from "@r_masseater/plover/ui";
 import { Array, Layer, Option, Schema, pipe } from "effect";
 import { FetchHttpClient } from "effect/http";
@@ -62,7 +62,7 @@ const CreditsPageNoDeps = Html.component({
       ready: (tiles) => CreditsList({ html, tiles }),
     });
     const back = Link(html, {
-      href: AppRoute.print(AppRoute.Mosaic({ params, search: { seed: search.seed } })),
+      href: hrefOf(AppRoute, AppRoute.Mosaic({ params, search: { seed: search.seed } })),
     });
     return Text(Main(html, { width: "md", gap: "md", padding: "lg" }), {
       size: "sm",

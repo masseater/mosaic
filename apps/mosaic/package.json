@@ -8,8 +8,10 @@
     "#/*": "./src/*",
     "#package.json": "./package.json"
   },
+  "scripts": {
+    "prepare": "vp test list --filesOnly"
+  },
   "dependencies": {
-    "@effect/opentelemetry": "catalog:",
     "@r_masseater/cloudflare-site": "catalog:",
     "@r_masseater/node-repo": "catalog:",
     "@r_masseater/plover": "catalog:",
@@ -25,10 +27,6 @@
     "@effect/sql-d1": "catalog:stack",
     "@effect/tsgo": "catalog:stack",
     "@fontsource-variable/roboto-flex": "catalog:",
-    "@opentelemetry/api": "catalog:",
-    "@opentelemetry/exporter-trace-otlp-http": "catalog:",
-    "@opentelemetry/sdk-logs": "catalog:",
-    "@opentelemetry/sdk-trace": "catalog:",
     "@r_masseater/msch": "catalog:",
     "@r_masseater/og-card": "catalog:",
     "@r_masseater/quinvaro": "catalog:",
@@ -37,7 +35,6 @@
     "alchemy": "catalog:stack",
     "drizzle-orm": "catalog:stack",
     "happy-dom": "catalog:",
-    "miniflare": "catalog:",
     "parse5": "catalog:",
     "playwright-core": "catalog:",
     "satori": "catalog:",

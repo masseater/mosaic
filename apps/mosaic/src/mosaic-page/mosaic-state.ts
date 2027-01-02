@@ -3,9 +3,9 @@ import { Array, Option, Predicate, pipe } from "effect";
 import type { AsyncResult } from "effect/reactivity";
 import type { Component } from "effect/ui";
 
+import { hasQuery } from "#/mosaic-page/search-tiles/index.ts";
 import { tileInChunk, variantTilePaths, tileChunkPaths, visitTiles } from "#/mosaic/index.ts";
 import type { LoadTiles, LoadVisit, TileList, Visit } from "#/mosaic/index.ts";
-import { hasQuery } from "#/search-tiles/index.ts";
 
 import type { OverlayState } from "./mosaic-overlay.ts";
 
@@ -23,7 +23,6 @@ export const visitResult = (
     Option.map(({ result }) => result),
   );
 
-/** @hime5 mosaic.mosaic-state.started */
 const started = Predicate.not(Predicate.isTagged("Initial"));
 
 /** @stability experimental */
