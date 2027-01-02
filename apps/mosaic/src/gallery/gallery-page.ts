@@ -1,4 +1,4 @@
-import { verbatim } from "@r_masseater/plover";
+import { hrefOf, verbatim } from "@r_masseater/plover";
 import { ButtonLink, List, PageHeader, Main } from "@r_masseater/plover/ui";
 import { Array, pipe, Schema } from "effect";
 import { Html } from "effect/ui/html";
@@ -17,7 +17,7 @@ const CharacterLink = <Msg>({
   const route = AppRoute.Mosaic({ params: { slug }, search: {} });
   return html.li.key(slug).children(
     ButtonLink(html, {
-      href: AppRoute.print(route),
+      href: hrefOf(AppRoute, route),
       variant: "outline",
       size: "lg",
       wide: true,

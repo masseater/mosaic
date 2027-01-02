@@ -4,8 +4,8 @@ import { slugPath, versionPath } from "#/assign-tiles/index.ts";
 import { BASE_PATH } from "#/config/index.ts";
 import type { Mosaic } from "#/mosaic/paths.ts";
 
-/** @hime5 mosaic.files.first */
-const FIRST = 0;
+/** @hime5 mosaic.files.best-variant */
+const BEST_VARIANT = 0;
 
 /** @hime5 mosaic.files.block-file */
 const BLOCK_FILE = 2;
@@ -22,7 +22,7 @@ export interface Visit {
 }
 
 export const variantOf = ({ visit, index }: Readonly<{ visit: Visit; index: number }>): number =>
-  Option.getOrElse(Array.get(visit.choice, index), () => FIRST);
+  Option.getOrElse(Array.get(visit.choice, index), () => BEST_VARIANT);
 
 const variantBase = ({
   slug,
@@ -78,5 +78,3 @@ export const tileCrop = ({
 
 export const slugFile = ({ slug, file }: Readonly<{ slug: string; file: string }>): string =>
   `${BASE_PATH}/${slugPath(slug)}/${file}`;
-
-export const mosaicTitle = (slug: string): string => `${slug}.mosaic`;

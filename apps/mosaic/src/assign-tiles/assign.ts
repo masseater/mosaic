@@ -1,4 +1,4 @@
-import { Array, Effect, Function, Option, Order, Random, pipe } from "effect";
+import { Array, Effect, Function, Number as Num, Option, Order, Random, pipe } from "effect";
 
 import type { Candidates as CandidatesSchema } from "./mosaic.ts";
 
@@ -11,6 +11,7 @@ interface Edge {
 
 /** @hime5 mosaic.assign.options */
 type Options = readonly (readonly Edge[])[];
+
 /** @hime5 mosaic.assign.owner */
 type Owner = (cell: number) => Option.Option<number>;
 
@@ -26,11 +27,8 @@ const BAN_PENALTY = 1_000_000;
 /** @hime5 mosaic.assign.no-penalty */
 const NO_PENALTY = 0;
 
-/** @hime5 mosaic.assign.first */
-const FIRST = 0;
-
-/** @hime5 mosaic.assign.next */
-const NEXT = 1;
+/** @hime5 mosaic.assign.best-variant */
+const BEST_VARIANT = 0;
 
 const byScore = (edges: readonly Edge[]): readonly Edge[] =>
   pipe(
@@ -48,10 +46,10 @@ const thumbnailCount = (candidates: typeof CandidatesSchema.Type): number =>
   pipe(
     candidates,
     Array.flatten,
-    Array.map(([thumbnail]) => thumbnail + NEXT),
+    Array.map(([thumbnail]) => Num.increment(thumbnail)),
     Option.liftPredicate(Array.isArrayNonEmpty),
     Option.map(Array.max(Order.Number)),
-    Option.getOrElse(() => FIRST),
+    Option.getOrElse(() => BEST_VARIANT),
   );
 
 const banPenalties = (count: number): Effect.Effect<readonly number[]> =>
@@ -125,7 +123,7 @@ const matchAll = (options: Options): Owner => {
   };
   const placed = new Set(owner.values());
   const unplaced = Array.filter(
-    Array.range(FIRST, options.length - NEXT),
+    Array.makeBy(options.length, Function.identity),
     (cell) => !placed.has(cell),
   );
   for (const [stamp, cell] of unplaced.entries()) {
@@ -143,7 +141,7 @@ const choiceOf =
     pipe(
       options,
       Array.findFirstIndex(([thumbnail]) => Option.contains(matched(cell), thumbnail)),
-      Option.getOrElse(() => FIRST),
+      Option.getOrElse(() => BEST_VARIANT),
     );
 
 export const assignVariants = ({
@@ -159,19 +157,4 @@ export const assignVariants = ({
       return pipe(candidates, Array.map(choiceOf(matched)));
     }),
     Random.withSeed(seed),
-  );
-
-export const assignedTiles = <Tile>({
-  choice,
-  lists,
-}: Readonly<{ choice: readonly number[]; lists: readonly (readonly Tile[])[] }>): readonly Tile[] =>
-  pipe(
-    choice,
-    Array.map((variant, index) =>
-      pipe(
-        Array.get(lists, variant),
-        Option.flatMap((list) => Array.get(list, index)),
-      ),
-    ),
-    Array.getSomes,
   );

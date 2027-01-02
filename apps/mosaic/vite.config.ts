@@ -20,23 +20,15 @@ const cache = {
 export default mergeConfig(
   pathSiteConfig({
     basePath: BASE_PATH,
+    name: messages.text("galleryTitle"),
+    indexed: false,
+    routes: ["/", "/:slug", "/:slug/credits"],
     card: {
-      name: messages.text("galleryTitle"),
       description: messages.text("galleryDescription"),
       face: "sans",
     },
   }),
   defineConfig({
-    msch: {
-      devDependencies: {
-        "Browsers are auto-instrumented only by the official OpenTelemetry Browser SDK, which plover lists as peers":
-          {
-            use: ["instrumentation"],
-          },
-        "alchemy bundles Workers without Vite, so workerStarts runs each bundle in Miniflare to catch a Worker that throws while loading before it is deployed":
-          { dependencies: ["miniflare"] },
-      },
-    },
     run: {
       tasks: {
         characters: { command: "node bin/characters.ts", cache: false },

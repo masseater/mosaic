@@ -20,13 +20,12 @@ const loadCandidates = ({ slug, mosaic }: Omit<Visit, "seed" | "choice">): Loadi
   candidatesFile(candidatesPath({ slug, mosaic }));
 
 /** @stability experimental */
-export const loadVisit = ({
+export const loadVisit = Effect.fn(function* loadVisit({
   slug,
   seed,
-}: Readonly<{ slug: string; seed: number }>): Loading<Visit> =>
-  Effect.gen(function* visit() {
-    const mosaic = yield* loadMosaic(slug);
-    const candidates = yield* loadCandidates({ slug, mosaic });
-    const choice = yield* assignVariants({ candidates, seed });
-    return { slug, seed, choice, mosaic };
-  });
+}: Readonly<{ slug: string; seed: number }>) {
+  const mosaic = yield* loadMosaic(slug);
+  const candidates = yield* loadCandidates({ slug, mosaic });
+  const choice = yield* assignVariants({ candidates, seed });
+  return { slug, seed, choice, mosaic } satisfies Visit;
+});

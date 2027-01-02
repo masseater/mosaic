@@ -1,8 +1,7 @@
-import { pathSitePages, pathSiteTheme } from "@r_masseater/cloudflare-site/path-site-pages";
 import { page, pages } from "@r_masseater/plover";
 import { Option } from "effect";
 
-import { AppRoute, BASE_PATH, PRERENDERED, messages } from "#/config/index.ts";
+import { AppRoute, PRERENDERED, messages } from "#/config/index.ts";
 import { CreditsPage } from "#/credits/index.ts";
 import { GalleryPage } from "#/gallery/index.ts";
 import { MosaicPage } from "#/mosaic-page/index.ts";
@@ -37,12 +36,6 @@ export const app = pages(AppRoute, {
   },
   notFound: { head: notFoundHead, view: NotFoundPage },
   i18n: messages,
-  theme: pathSiteTheme(),
-  ...pathSitePages({
-    basePath: BASE_PATH,
-    name: messages.text("galleryTitle"),
-    indexed: false,
-    routes: ["/", "/:slug", "/:slug/credits"],
-  }),
+  published: true,
   prerender: PRERENDERED,
 });

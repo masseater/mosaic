@@ -3,12 +3,12 @@ import { Option, pipe } from "effect";
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 
-import { TileCard } from "#/inspect-tile/index.ts";
+import { TileCard } from "#/mosaic-page/inspect-tile/index.ts";
+import { TileSearch } from "#/mosaic-page/search-tiles/index.ts";
+import { MosaicActions } from "#/mosaic-page/share-mosaic/index.ts";
+import { MosaicSwitcher } from "#/mosaic-page/switch-mosaic/index.ts";
 import { tileCrop } from "#/mosaic/index.ts";
 import type { TileList, Visit } from "#/mosaic/index.ts";
-import { TileSearch } from "#/search-tiles/index.ts";
-import { MosaicActions } from "#/share-mosaic/index.ts";
-import { MosaicSwitcher } from "#/switch-mosaic/index.ts";
 
 import { MosaicMessage } from "./mosaic-message.ts";
 import type { MosaicMessageValue } from "./mosaic-message.ts";

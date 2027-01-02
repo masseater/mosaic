@@ -1,7 +1,8 @@
 import { Array, Effect, Option, pipe } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
-import { assignVariants, assignedTiles } from "./assign.ts";
+import { assignVariants } from "./assign.ts";
+import { assignedTiles } from "./assigned-tiles.ts";
 
 /** @hime5 mosaic.assign.test.cells */
 const CELLS = 6;

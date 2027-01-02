@@ -1,5 +1,6 @@
 export { BASE_PATH } from "./site-base-path.ts";
-export { SITE_ORIGIN, SOURCE_URL } from "./site.ts";
+export { SITE_ORIGIN } from "./site.ts";
+export { SOURCE_URL } from "./source-url.ts";
 /** @stability experimental */
 export { AppRoute, CreditsRoute, MosaicRoute, PRERENDERED } from "./routes.ts";
 /** @stability experimental */

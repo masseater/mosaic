@@ -1,23 +1,21 @@
-import { Option, Predicate, Schema } from "effect";
-import { Command, Component, Router } from "effect/ui";
+import { Number as Num, Option, Predicate, Schema } from "effect";
 import { Html } from "effect/ui/html";
 
-import { AppRoute, MosaicRoute } from "#/config/index.ts";
-import { LoadTiles, LoadVisit, ViewerRequest } from "#/mosaic/index.ts";
+import { MosaicRoute } from "#/config/index.ts";
+import { ViewerRequest } from "#/mosaic-page/view-mosaic/index.ts";
+import { LoadTiles, LoadVisit } from "#/mosaic/index.ts";
 
-import { DataLayer, mosaicBody } from "./mosaic-body.ts";
+import { mosaicBody } from "./mosaic-body.ts";
 import { MosaicScreen } from "./mosaic-credit.ts";
 import { MosaicMessage, ViewerStatus } from "./mosaic-message.ts";
 import { chunkPaths, tileListPaths } from "./mosaic-state.ts";
-import { NewSeed } from "./new-seed.ts";
+import { NewSeed, keepSeed } from "./new-seed.ts";
 
-/** @hime5 mosaic.mosaic-page.next */
-const NEXT = 1;
+/** @hime5 mosaic.mosaic-page.nothing-sent */
+const NOTHING_SENT = 0;
 
-/** @hime5 mosaic.mosaic-page.first */
-const FIRST = 0;
-
-const MosaicPageNoDeps = Html.component({
+/** @stability experimental */
+export const MosaicPageNoDeps = Html.component({
   name: "MosaicPage",
   props: Schema.Struct({ route: MosaicRoute }),
   model: Schema.Struct({
@@ -60,8 +58,8 @@ const MosaicPageNoDeps = Html.component({
       arrived: false,
       search: "",
       request: Option.none(),
-      requests: FIRST,
-      restored: FIRST,
+      requests: NOTHING_SENT,
+      restored: NOTHING_SENT,
     });
     if (Predicate.isUndefined(step.props.route.search.seed)) {
       return started.run(NewSeed.make());
@@ -69,22 +67,23 @@ const MosaicPageNoDeps = Html.component({
     return started;
   },
   update: {
-    GotSeed: (step, { seed }) =>
-      step.run(Router.patchSearch(AppRoute, step.props.route, { seed }).pipe(Command.asNoop)),
+    GotSeed: (step, { seed }) => step.run(keepSeed(step.props.route, seed)),
     Viewed: (step, { status, selection, arrived }) =>
       step.evolve({ status: () => status, selection: () => selection, arrived: () => arrived }),
-    Restored: (step) => step.evolve({ restored: (restored) => restored + NEXT }),
+    Restored: (step) => step.evolve({ restored: (restored) => Num.increment(restored) }),
     Searched: (step, { query }) => step.evolve({ search: () => query }),
     ChoseHit: (step, { tile }) =>
       step.evolve({
         search: () => "",
-        requests: (requests) => requests + NEXT,
-        request: () => Option.some(ViewerRequest.Focus({ id: step.model.requests + NEXT, tile })),
+        requests: (requests) => Num.increment(requests),
+        request: () =>
+          Option.some(ViewerRequest.Focus({ id: Num.increment(step.model.requests), tile })),
       }),
     ClosedTile: (step) =>
       step.evolve({
-        requests: (requests) => requests + NEXT,
-        request: () => Option.some(ViewerRequest.Deselect({ id: step.model.requests + NEXT })),
+        requests: (requests) => Num.increment(requests),
+        request: () =>
+          Option.some(ViewerRequest.Deselect({ id: Num.increment(step.model.requests) })),
       }),
   },
   view: (html, model) => {
@@ -97,6 +96,3 @@ const MosaicPageNoDeps = Html.component({
     });
   },
 });
-
-/** @stability experimental */
-export const MosaicPage = MosaicPageNoDeps.pipe(Component.provide(DataLayer, { server: false }));

@@ -1,4 +1,5 @@
-export { mosaicTitle, slugFile, variantFile, tileCrop } from "./files.ts";
+export { slugFile, variantFile, tileCrop, variantOf } from "./files.ts";
+export { mosaicTitle } from "./title.ts";
 export type { Visit, TileCrop } from "./files.ts";
 export type { Mosaic, TileList } from "./paths.ts";
 export { bundledMosaic } from "./bundled.ts";
@@ -13,10 +14,3 @@ export { loadVisit } from "./visit.ts";
 export { tileChunkPaths, tileInChunk, variantTilePaths, visitTiles } from "./tiles.ts";
 /** @stability experimental */
 export { loadAssignedTiles } from "./tiles.ts";
-/** @stability experimental */
-export { ViewerRequest } from "./viewer-request.ts";
-export type { ViewerRequestValue } from "./viewer-request.ts";
-/** @stability experimental */
-export { MosaicViewer, ViewerEvent } from "./mosaic-viewer.ts";
-/** @stability experimental */
-export type { ViewerEventValue } from "./mosaic-viewer.ts";

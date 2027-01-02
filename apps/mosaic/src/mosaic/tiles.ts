@@ -1,4 +1,4 @@
-import { Array, Effect, Option, pipe } from "effect";
+import { Array, Effect, Function, Option, pipe } from "effect";
 import type { HttpClient } from "effect/http";
 
 import { assignedTiles } from "#/assign-tiles/index.ts";
@@ -12,15 +12,9 @@ import type { TileList } from "#/mosaic/paths.ts";
 /** @hime5 mosaic.tiles.tile-path */
 export type TilePath = Readonly<{ path: string }>;
 
-/** @hime5 mosaic.tiles.first */
-const FIRST = 0;
-
-/** @hime5 mosaic.tiles.next */
-const NEXT = 1;
-
 export const variantTilePaths = (visit: Visit): readonly TilePath[] =>
   pipe(
-    Array.range(FIRST, visit.mosaic.variants.length - NEXT),
+    Array.makeBy(visit.mosaic.variants.length, Function.identity),
     Array.map((variant) => ({ path: tilesPath({ ...visit, variant }) })),
   );
 
