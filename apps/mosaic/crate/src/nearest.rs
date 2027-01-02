@@ -1,5 +1,6 @@
 use crate::image::{BLOCKS, CHANNELS, FEATURES};
 use crate::matching::Edge;
+use crate::number::narrow;
 use crate::pool_entry::Features;
 
 pub type Weights = [f32; BLOCKS];
@@ -94,11 +95,13 @@ impl Found {
     }
 
     const fn cost(self) -> f32 {
-        f32::from_bits((self.0 >> 32) as u32)
+        let [first, second, third, fourth, ..] = self.0.to_be_bytes();
+        f32::from_bits(u32::from_be_bytes([first, second, third, fourth]))
     }
 
     const fn column(self) -> u32 {
-        self.0 as u32
+        let [.., first, second, third, fourth] = self.0.to_be_bytes();
+        u32::from_be_bytes([first, second, third, fourth])
     }
 }
 
@@ -176,13 +179,14 @@ pub fn nearest(cells: &[Cell<'_>], pool: &Pool<'_>, penalty: &[Lanes], keep: usi
 pub fn lanes(values: &[f64]) -> Vec<Lanes> {
     values
         .chunks(LANES)
-        .map(|part| std::array::from_fn(|lane| part.get(lane).map_or(0.0, |value| *value as f32)))
+        .map(|part| std::array::from_fn(|lane| part.get(lane).map_or(0.0, |value| narrow(*value))))
         .collect()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::number::count;
 
     const TILES: usize = 300;
     const KEEP: usize = 40;
@@ -193,7 +197,9 @@ mod tests {
         let mut features = || std::array::from_fn(|_| rng.f32());
         let tiles: Vec<Features> = (0..TILES).map(|_| features()).collect();
         let cells: Vec<Features> = (0..KEEP).map(|_| features()).collect();
-        let weights: Weights = std::array::from_fn(|block| block as f32 / BLOCKS as f32);
+        let weights: Weights = std::array::from_fn(|block| {
+            f32::from(u8::try_from(block).unwrap()) / f32::from(u8::try_from(BLOCKS).unwrap())
+        });
         let cells: Vec<Cell<'_>> = cells
             .iter()
             .map(|features| Cell {
@@ -201,13 +207,13 @@ mod tests {
                 weights: &weights,
             })
             .collect();
-        let penalty: Vec<f64> = (0..TILES).map(|tile| (tile % 3) as f64).collect();
+        let penalty: Vec<f64> = (0..TILES).map(|tile| f64::from(count(tile % 3))).collect();
         let pool = Pool::new(&tiles);
         for (cell, near) in cells
             .iter()
             .zip(nearest(&cells, &pool, &lanes(&penalty), KEEP))
         {
-            let mut costs: Vec<Edge> = (0..TILES as u32)
+            let mut costs: Vec<Edge> = (0..count(TILES))
                 .map(|column| pool.edge(*cell, column).raised(penalty[column as usize]))
                 .collect();
             costs.sort_by(|left, right| left.cost.total_cmp(&right.cost));

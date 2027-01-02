@@ -585,6 +585,7 @@ dependencies = [
  "image",
  "jpeg-encoder",
  "mimalloc",
+ "num-traits",
  "rayon",
  "serde",
  "serde_json",

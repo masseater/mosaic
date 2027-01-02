@@ -7,6 +7,7 @@ use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow, bail};
 use image::RgbImage;
+use num_traits::ToPrimitive;
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -16,6 +17,7 @@ use crate::cache_file;
 use crate::character::Character;
 use crate::image::{Filter, crop_to_tile, decode_rgb, encode_jpeg, resize_rgb};
 use crate::net::{get, get_with};
+use crate::number::count;
 use crate::pool_entry::{DOWNLOADS, Entry, POOL_FILE, small_path};
 use crate::song::{YOUTUBE_SIZES, youtube_thumbnails};
 use crate::transparency::Mask;
@@ -221,7 +223,7 @@ fn sheet(members: &[Placed<'_>], spec: &Sheet, out: &Path) -> Result<()> {
     let mut filled = vec![false; (columns * rows) as usize];
     let mut tiles = Vec::with_capacity(members.len());
     for &(cell, path) in members {
-        let cell = cell as u32;
+        let cell = count(cell);
         let (column, row) = (
             (cell % spec.cols) % spec.side,
             (cell / spec.cols) % spec.side,
@@ -270,7 +272,7 @@ fn level(
     let side = if block == 0 { cols.max(rows) } else { block };
     let mut groups: BTreeMap<(u32, u32), Vec<Placed<'_>>> = BTreeMap::new();
     for &(cell, path) in tiles {
-        let cell_at = cell as u32;
+        let cell_at = count(cell);
         groups
             .entry(((cell_at % cols) / side, (cell_at / cols) / side))
             .or_default()
@@ -309,22 +311,34 @@ fn og_card(
 ) -> Result<()> {
     let (cols, rows) = (f64::from(grid.0), f64::from(grid.1));
     let crop = &character.og;
-    let column = (crop.left * cols).round() as i64;
-    let row = (crop.top * rows).round() as i64;
-    let width = ((crop.width * cols).round() as u32).max(1);
+    let edge = |share: f64| {
+        share
+            .round()
+            .to_i64()
+            .context("og の切り取り位置が数でない")
+    };
+    let column = edge(crop.left * cols)?;
+    let row = edge(crop.top * rows)?;
+    let width = (crop.width * cols)
+        .round()
+        .to_u32()
+        .context("og の幅が正の数でない")?
+        .max(1);
     let (tile_width, tile_height) = OG_TILE;
     let height = (f64::from(width * tile_width) * f64::from(OG_SIZE.1)
         / f64::from(OG_SIZE.0)
         / f64::from(tile_height))
-    .ceil() as u32;
+    .ceil()
+    .to_u32()
+    .context("og の高さが u32 に収まらない")?;
     let mut card = RgbImage::from_pixel(
         width * tile_width,
         height * tile_height,
         image::Rgb([255; 3]),
     );
     for &(cell, path) in tiles {
-        let x = i64::from(cell as u32 % grid.0) - column;
-        let y = i64::from(cell as u32 / grid.0) - row;
+        let x = i64::from(count(cell) % grid.0) - column;
+        let y = i64::from(count(cell) / grid.0) - row;
         if (0..i64::from(width)).contains(&x) && (0..i64::from(height)).contains(&y) {
             let tile = resize_rgb(&open(path)?, OG_TILE, Filter::Lanczos)?;
             image::imageops::replace(

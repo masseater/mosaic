@@ -6,6 +6,7 @@ use std::time::Instant;
 
 use anyhow::{Context, Result, bail, ensure};
 use image::{GrayImage, RgbImage, RgbaImage};
+use num_traits::ToPrimitive;
 
 use crate::artist_picture::original_picture;
 use crate::character::{Character, Source, Target};
@@ -16,6 +17,7 @@ use crate::image::{
 };
 use crate::nearest::{Cell, Pool, Weights};
 use crate::net::get;
+use crate::number::{count, narrow};
 use crate::pool_entry::{Entry, Features, load_pool};
 use crate::song::{NICONICO, YOUTUBE};
 
@@ -101,9 +103,12 @@ fn trimmed(image: &RgbaImage) -> Result<RgbaImage> {
 fn side_by_side(parts: &[RgbaImage]) -> Result<RgbaImage> {
     let trimmed = parts.iter().map(trimmed).collect::<Result<Vec<_>>>()?;
     let height = trimmed.iter().map(RgbaImage::height).max().unwrap_or(0);
-    let gap = (f64::from(height) * PART_GAP).round() as u32;
+    let gap = (f64::from(height) * PART_GAP)
+        .round()
+        .to_u32()
+        .context("部品の間隔が u32 に収まらない")?;
     let width = trimmed.iter().map(RgbaImage::width).sum::<u32>()
-        + gap * (trimmed.len().saturating_sub(1) as u32);
+        + gap * count(trimmed.len().saturating_sub(1));
     let mut joined = RgbaImage::new(width, height);
     let mut x = 0;
     for part in &trimmed {
@@ -144,10 +149,10 @@ fn alpha_of(source: &RgbaImage) -> GrayImage {
 fn on_white(source: &RgbaImage) -> RgbImage {
     RgbImage::from_fn(source.width(), source.height(), |x, y| {
         let [red, green, blue, alpha] = source.get_pixel(x, y).0.map(u32::from);
-        image::Rgb(
-            [red, green, blue]
-                .map(|value| ((value * alpha + 255 * (255 - alpha) + 127) / 255) as u8),
-        )
+        image::Rgb([red, green, blue].map(|value| {
+            u8::try_from((value * alpha + 255 * (255 - alpha) + 127) / 255)
+                .expect("重ねた色は 255 以下")
+        }))
     })
 }
 
@@ -155,7 +160,9 @@ fn grid_rows(source: &RgbaImage, cols: u32) -> u32 {
     let (aspect_width, aspect_height) = TILE_ASPECT;
     let tile_height = f64::from(source.width()) / f64::from(cols) * f64::from(aspect_height)
         / f64::from(aspect_width);
-    (f64::from(source.height()) / tile_height) as u32
+    (f64::from(source.height()) / tile_height)
+        .to_u32()
+        .expect("画像の高さをマスの高さで割った数は u32 に収まる")
 }
 
 fn covered(alpha: &GrayImage, cols: u32, rows: u32) -> Result<Vec<usize>> {
@@ -173,7 +180,11 @@ fn covered(alpha: &GrayImage, cols: u32, rows: u32) -> Result<Vec<usize>> {
 
 pub fn fit_cols(source: &RgbaImage, pool: usize) -> Result<u32> {
     let alpha = alpha_of(source);
-    let target = MAX_CELLS.min((pool as f64 * FILL) as usize);
+    let target = MAX_CELLS.min(
+        pool.to_f64()
+            .and_then(|size| (size * FILL).to_usize())
+            .context("サムネイルの枚数が多すぎる")?,
+    );
     let (mut low, mut high) = (MIN_COLS, MAX_COLS);
     while low < high {
         let middle = (low + high).div_ceil(2);
@@ -200,8 +211,9 @@ pub fn target_cells(source: &RgbaImage, cols: u32) -> Result<Grid> {
     let blocks = resize_gray(&alpha, fine, Filter::Box)?;
     let cells = covered(&alpha, cols, rows)?;
     let block_at = |cell: usize, block: usize| {
-        let (column, row) = (cell as u32 % cols, cell as u32 / cols);
-        let (block_x, block_y) = (block as u32 % BLOCKS_X, block as u32 / BLOCKS_X);
+        let (cell, block) = (count(cell), count(block));
+        let (column, row) = (cell % cols, cell / cols);
+        let (block_x, block_y) = (block % BLOCKS_X, block / BLOCKS_X);
         (column * BLOCKS_X + block_x, row * BLOCKS_Y + block_y)
     };
     let features = cells
@@ -211,7 +223,7 @@ pub fn target_cells(source: &RgbaImage, cols: u32) -> Result<Grid> {
             for block in 0..BLOCKS {
                 let (x, y) = block_at(cell, block);
                 for (channel, value) in oklab(grid.get_pixel(x, y).0).into_iter().enumerate() {
-                    found[block * CHANNELS + channel] = value as f32;
+                    found[block * CHANNELS + channel] = narrow(value);
                 }
             }
             found
@@ -222,7 +234,7 @@ pub fn target_cells(source: &RgbaImage, cols: u32) -> Result<Grid> {
         .map(|&cell| {
             std::array::from_fn(|block| {
                 let (x, y) = block_at(cell, block);
-                (f64::from(blocks.get_pixel(x, y).0[0]) / 255.0) as f32
+                narrow(f64::from(blocks.get_pixel(x, y).0[0]) / 255.0)
             })
         })
         .collect();
@@ -339,9 +351,12 @@ fn write(
         errors: sums
             .iter()
             .map(|(error, total)| {
-                (error / total.max(f64::from(f32::MIN_POSITIVE)) * ERROR_SCALE).round() as u32
+                (error / total.max(f64::from(f32::MIN_POSITIVE)) * ERROR_SCALE)
+                    .round()
+                    .to_u32()
+                    .context("色の差が u32 に収まらない")
             })
-            .collect(),
+            .collect::<Result<_>>()?,
         fallbacks: picked
             .iter()
             .map(|entry| {
@@ -403,7 +418,7 @@ mod tests {
     const TOWARDS_NEXT: f32 = 0.45;
 
     fn gray(level: usize) -> Features {
-        [level as f32 * STEP; FEATURES]
+        [f32::from(u8::try_from(level).unwrap()) * STEP; FEATURES]
     }
 
     #[test]

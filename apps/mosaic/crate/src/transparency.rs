@@ -1,5 +1,7 @@
 use anyhow::{Context, Result, ensure};
 
+use crate::number::count;
+
 const PIXELS_PER_BYTE: u32 = 8;
 const LONGEST_COPY: usize = 4096;
 const OPAQUE: u32 = 255;
@@ -42,7 +44,8 @@ impl Bits {
         self.held |= value << self.count;
         self.count += count;
         while self.count >= u8::BITS {
-            self.bytes.push(self.held as u8);
+            let [lowest, ..] = self.held.to_le_bytes();
+            self.bytes.push(lowest);
             self.held >>= u8::BITS;
             self.count -= u8::BITS;
         }
@@ -72,7 +75,7 @@ impl Bits {
         const UNUSED_RUN: Number = (0b11, 2);
         const LENGTHS_OF_LENGTHS: [u32; 8] = [0, 2, 0, 0, 0, 0, 2, 1];
         self.put((0, 1));
-        self.put((LENGTHS_OF_LENGTHS.len() as u32 - 4, 4));
+        self.put((count(LENGTHS_OF_LENGTHS.len()) - 4, 4));
         for length in LENGTHS_OF_LENGTHS {
             self.put((length, 3));
         }
@@ -99,7 +102,7 @@ impl Bits {
         let mut left = length;
         while left > 0 {
             let step = left.min(LONGEST_COPY);
-            let value = step as u32 - 1;
+            let value = count(step) - 1;
             let (kind, extra) = if value < 4 {
                 (value, 0)
             } else {
@@ -173,7 +176,7 @@ impl Mask {
         let chunks = picture
             .get(RIFF_HEAD..)
             .context("WebP の先頭が欠けている")?;
-        let rows = self.filled.len() as u32 / self.columns;
+        let rows = count(self.filled.len()) / self.columns;
         let width = self.columns * self.tile.0 - 1;
         let height = rows * self.tile.1 - 1;
         let mut extended = vec![HAS_ALPHA, 0, 0, 0];
@@ -182,14 +185,14 @@ impl Mask {
         let mut body = b"WEBP".to_vec();
         for (name, data) in [(b"VP8X", extended), (b"ALPH", self.chunk())] {
             body.extend(name);
-            body.extend((data.len() as u32).to_le_bytes());
+            body.extend(count(data.len()).to_le_bytes());
             body.extend(&data);
             body.resize(body.len().next_multiple_of(2), 0);
         }
         body.extend(chunks);
         let mut file = Vec::with_capacity(NAME_AND_SIZE + body.len());
         file.extend(b"RIFF");
-        file.extend((body.len() as u32).to_le_bytes());
+        file.extend(count(body.len()).to_le_bytes());
         file.append(&mut body);
         Ok(file)
     }
@@ -225,7 +228,7 @@ mod tests {
             assert_eq!((decoded.width(), decoded.height()), (width, height));
             assert_eq!(read.dimensions(), (width, height));
             for (at, pixel) in decoded.chunks(4).enumerate() {
-                let (x, y) = (at as u32 % width, at as u32 / width);
+                let (x, y) = (count(at) % width, count(at) / width);
                 let cell = y / tile.1 * columns + x / tile.0;
                 let alpha = u8::from(mask.filled[cell as usize]) * 255;
                 assert_eq!(pixel[3], alpha);

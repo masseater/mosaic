@@ -3,6 +3,7 @@ use rayon::prelude::*;
 
 use crate::matching::{Edge, cheapest_assignment};
 use crate::nearest::{Cell, Near, Pool, lanes, nearest};
+use crate::number::count;
 
 const CHANCES: usize = 24;
 const NEAREST: usize = 300;
@@ -27,7 +28,7 @@ impl AsRef<[Edge]> for Row<'_> {
 fn chances(row: usize, cell: Cell<'_>, pool: &Pool<'_>) -> Vec<Edge> {
     let mut rng = fastrand::Rng::with_seed(row as u64);
     let mut edges: Vec<Edge> = (0..CHANCES)
-        .map(|_| pool.edge(cell, rng.usize(0..pool.len()) as u32))
+        .map(|_| pool.edge(cell, count(rng.usize(0..pool.len()))))
         .collect();
     edges.sort_unstable_by_key(|edge| edge.column);
     edges.dedup_by_key(|edge| edge.column);
